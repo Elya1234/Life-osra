@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PALAIS LIFE-OS — Tableau de Bord Personnel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Frank+Ruhl+Libre:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bordeaux: #3d0c18;
+      --rubis: #6e1529;
+      --or-champagne: #d4af5a;
+      --or-clair: #edd08c;
+      --noyer: #2c1610;
+      --acajou: #4c2317;
+      --marbre-ivoire: #f4ece0;
+      --blanc-chaud: #fbf6ee;
+      --texte-sombre: #231411;
+      --texte-doux: #675249;
+      --bordure: rgba(108, 76, 54, 0.24);
+      --ombre: 0 14px 32px rgba(32, 14, 10, 0.14);
+      --rayon: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(160deg, var(--marbre-ivoire), #eadcc8 100%);
+      color: var(--texte-sombre);
+      min-height: 100vh;
+    }
+
+    .font-royal { font-family: 'Cormorant Garamond', serif; }
+    .font-hebrew { font-family: 'Frank Ruhl Libre', serif; direction: rtl; unicode-bidi: isolate; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.05ms !important;
+      }
+    }
+
+    /* Porte d'entrée du Palais */
+    #palace-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, rgba(212, 175, 90, 0.1), rgba(18, 6, 10, 0.98) 72%);
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+      overflow: hidden;
+      padding: 20px;
+      perspective: 1100px;
+    }
+    #palace-gate.light-rising {
+      background: radial-gradient(circle at 50% 42%, rgba(237, 208, 140, 0.34), rgba(61, 12, 24, 0.94) 70%);
+    }
+    #palace-gate.light-spill {
+      background: radial-gradient(circle at 50% 50%, rgba(255, 224, 148, 0.5), rgba(76, 23, 23, 0.88) 68%);
+    }
+    #palace-gate.camera-advance .gate-hall {
+      transform: scale(1.1) translateZ(50px);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+    #palace-gate.open {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .gate-door-left, .gate-door-right {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 50vw;
+      background: linear-gradient(180deg, var(--noyer), var(--acajou) 50%, var(--bordeaux));
+      border-top: 4px solid var(--or-champagne);
+      border-bottom: 4px solid var(--or-champagne);
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.8s ease;
+      z-index: 91;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+    }
+    .gate-door-left { left: 0; border-right: 3px solid var(--or-champagne); }
+    .gate-door-right { right: 0; border-left: 3px solid var(--or-champagne); }
+    #palace-gate.doors-opening .gate-door-left {
+      transform: translateX(-98%) rotateY(-12deg);
+      box-shadow: 18px 0 50px rgba(237, 208, 140, 0.42);
+    }
+    #palace-gate.doors-opening .gate-door-right {
+      transform: translateX(98%) rotateY(12deg);
+      box-shadow: -18px 0 50px rgba(237, 208, 140, 0.42);
+    }
+    .gate-carpet {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) scaleY(0.2);
+      transform-origin: bottom center;
+      width: min(340px, 68vw);
+      height: 26vh;
+      background: linear-gradient(180deg, rgba(110, 21, 41, 0.9), rgba(61, 12, 24, 0.99));
+      border-left: 4px solid var(--or-champagne);
+      border-right: 4px solid var(--or-champagne);
+      z-index: 92;
+      opacity: 0.25;
+      transition: transform 0.8s ease, opacity 0.7s ease;
+    }
+    #palace-gate.interior-revealed .gate-carpet {
+      transform: translateX(-50%) scaleY(1);
+      opacity: 1;
+    }
+    .gate-hall {
+      position: relative;
+      z-index: 95;
+      max-width: 720px;
+      width: 100%;
+      background: rgba(36, 13, 19, 0.94);
+      border: 1.5px solid rgba(212, 175, 90, 0.65);
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-align: center;
+      color: var(--blanc-chaud);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: transform 0.7s ease, opacity 0.65s ease, box-shadow 0.7s ease;
+    }
+    #palace-gate.light-rising .gate-hall {
+      box-shadow: 0 0 50px rgba(212, 175, 90, 0.32);
+    }
+    .gate-hebrew-reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    #palace-gate.hebrew-visible .gate-hebrew-reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .ivory-columns {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .column-pill {
+      flex: 1;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #eadbc2, var(--marbre-ivoire), #d8c29c);
+      border: 1px solid rgba(212, 175, 90, 0.6);
+      opacity: 0.5;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    #palace-gate.interior-revealed .column-pill {
+      opacity: 1;
+      transform: scaleX(1.03);
+    }
+    @keyframes gateShimmer {
+      0%, 100% { box-shadow: 0 0 24px rgba(212, 175, 90, 0.22); }
+      50% { box-shadow: 0 0 46px rgba(237, 208, 140, 0.52); }
+    }
+    #palace-gate.light-rising .gate-hall {
+      animation: gateShimmer 2.4s ease-in-out infinite;
+    }
+    body.palace-pseudo-fullscreen .sidebar,
+    body.palace-pseudo-fullscreen .topbar {
+      display: none;
+    }
+    body.palace-pseudo-fullscreen .content-wrap {
+      padding-top: 14px;
+    }
+
+    /* Structure générale */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 264px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--bordeaux) 0%, var(--noyer) 100%);
+      color: var(--blanc-chaud);
+      border-right: 2px solid rgba(212, 175, 90, 0.45);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      transition: transform 0.25s ease, width 0.25s ease;
+      z-index: 40;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      overflow: hidden;
+      border-right: none;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #f3e4c8;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(212, 175, 90, 0.14);
+      border-color: rgba(212, 175, 90, 0.35);
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(212, 175, 90, 0.28), rgba(110, 21, 41, 0.65));
+      border-color: var(--or-champagne);
+      color: #fff8e7;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      background: linear-gradient(90deg, var(--noyer), var(--bordeaux));
+      color: var(--blanc-chaud);
+      border-bottom: 2px solid rgba(212, 175, 90, 0.45);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .clock-pill {
+      background: rgba(255, 248, 231, 0.1);
+      border: 1px solid rgba(212, 175, 90, 0.5);
+      color: var(--or-clair);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .content-wrap {
+      padding: 20px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .royal-banner {
+      background: linear-gradient(135deg, var(--bordeaux) 0%, var(--noyer) 65%, var(--acajou) 100%);
+      color: var(--blanc-chaud);
+      border: 1.5px solid rgba(212, 175, 90, 0.55);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--ombre);
+      animation: cardEnter 0.42s ease both;
+    }
+    .mode-chambre-active .royal-banner {
+      background: linear-gradient(135deg, #1a0b12 0%, #24131a 65%, #341b24 100%);
+      border-color: rgba(237, 208, 140, 0.42);
+    }
+
+    .inscription-hebrew {
+      background: rgba(24, 9, 13, 0.72);
+      border: 1px solid rgba(212, 175, 90, 0.65);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 1.35rem;
+      color: var(--or-clair);
+      box-shadow: inset 0 0 16px rgba(212, 175, 90, 0.16);
+    }
+
+    .royal-card {
+      background: var(--blanc-chaud);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      padding: 18px;
+      box-shadow: var(--ombre);
+      animation: cardEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .royal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(32, 14, 10, 0.16);
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, opacity 0.15s ease, background 0.18s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--or-champagne), #b88c32);
+      color: #1f1108;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rubis), var(--bordeaux));
+      color: var(--blanc-chaud);
+      border: 1px solid rgba(212, 175, 90, 0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--rubis);
+      border: 1.5px solid var(--rubis);
+    }
+    .btn-dark-outline {
+      background: rgba(255, 248, 231, 0.08);
+      color: var(--blanc-chaud);
+      border: 1px solid rgba(212, 175, 90, 0.5);
+    }
+    .btn-danger {
+      background: #8f1d2c;
+      color: #ffffff;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(108, 76, 54, 0.35);
+      background: #ffffff;
+      color: var(--texte-sombre);
+      font-family: inherit;
+      font-size: 0.92rem;
+      min-height: 42px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--texte-doux);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(110, 21, 41, 0.14);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rubis), var(--or-champagne));
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cal-switcher {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-tab.active {
+      background: linear-gradient(135deg, var(--bordeaux), var(--rubis));
+      color: #fff8e7;
+      border-color: var(--or-champagne);
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(120px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .day-cell {
+      background: #ffffff;
+      border: 1px solid var(--bordure);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .day-cell.today {
+      border: 2px solid var(--or-champagne);
+      background: #fffcf4;
+    }
+    .activity-chip {
+      border-left: 4px solid var(--or-champagne);
+      background: #f8efe0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    .conflict-alert {
+      background: #fff2f0;
+      border: 1px solid #d9534f;
+      color: #8a1c1c;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* Cheminée animée multicouches */
+    .hearth-box {
+      position: relative;
+      height: 220px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #22100b 0%, #331811 62%, #441c13 100%);
+      border: 3px solid var(--or-champagne);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14px;
+      transition: filter 0.6s ease;
+    }
+    .hearth-box.mood-jour { filter: brightness(1.06); }
+    .hearth-box.mood-crepuscule { filter: brightness(0.95) sepia(0.14); }
+    .hearth-box.mood-nuit { filter: brightness(0.84) contrast(1.06); }
+    .wall-warmth-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 78%, rgba(255, 158, 56, 0.28), rgba(212, 175, 90, 0.04) 65%, transparent 85%);
+      animation: wallWarmth 3s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes wallWarmth {
+      0% { opacity: 0.65; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.04); }
+    }
+    .flame {
+      position: absolute;
+      bottom: 24px;
+      width: 46px;
+      height: 96px;
+      border-radius: 52% 52% 24% 24%;
+      background: radial-gradient(circle at 50% 82%, #fff8c4, #ff9d2e 52%, #d9381e 90%);
+      filter: blur(1px);
+      animation: flicker 1.3s infinite alternate ease-in-out;
+      transform-origin: bottom center;
+    }
+    .flame.f-core { width: 32px; height: 64px; bottom: 26px; background: radial-gradient(circle at 50% 85%, #ffffff, #ffd166 55%, #ff7b00 92%); animation-duration: 0.9s; }
+    .flame.f-left { left: calc(50% - 56px); height: 72px; animation-duration: 1.05s; }
+    .flame.f-right { left: calc(50% + 10px); height: 78px; animation-duration: 1.45s; }
+    .flame.f-outer-left { left: calc(50% - 82px); width: 34px; height: 54px; opacity: 0.75; animation-duration: 1.6s; }
+    .flame.f-outer-right { left: calc(50% + 48px); width: 34px; height: 56px; opacity: 0.75; animation-duration: 1.2s; }
+    @keyframes flicker {
+      0% { transform: scaleX(0.94) scaleY(0.95) rotate(-2deg); }
+      100% { transform: scaleX(1.06) scaleY(1.08) rotate(2deg); }
+    }
+
+    #toast-msg {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 120;
+      background: var(--bordeaux);
+      color: var(--blanc-chaud);
+      border: 1.5px solid var(--or-champagne);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 600;
+      box-shadow: var(--ombre);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .grid-4, .grid-3, .grid-2, .year-grid { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 60;
+      }
+      .sidebar:not(.collapsed) {
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.45);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Porte d'entrée du Palais -->
+  <div id="palace-gate" role="dialog" aria-label="Porte d'entrée du Palais Royal">
+    <div class="gate-door-left"></div>
+    <div class="gate-door-right"></div>
+    <div class="gate-carpet"></div>
+    <div class="gate-hall">
+      <div class="ivory-columns">
+        <div class="column-pill"></div>
+        <div class="column-pill"></div>
+        <div class="column-pill"></div>
+      </div>
+      <div style="font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--or-clair);">
+        Palais Royal Contemporain • Entrée Privée
+      </div>
+      <h1 class="font-royal" style="font-size:2.15rem;margin:8px 0;color:#fff9ec;">PALAIS LIFE-OS</h1>
+      <div class="gate-hebrew-reveal inscription-hebrew font-hebrew" style="margin:12px auto;display:inline-block;">
+        שִׁוִּיתִי ה׳ לְנֶגְדִּי תָמִיד
+      </div>
+      <p style="font-size:0.9rem;color:#f3e5cb;margin:10px 0 18px;">
+        Tableau de bord personnel, calendriers synchronisés, programmes, réveil, expérience AUBE et espace détente.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" onclick="playPalaceEntranceSequence(true)">Ouvrir les portes du Palais</button>
+        <button type="button" class="btn btn-dark-outline" onclick="openPalaceGate(true)">Passer l’animation</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navigation principale">
+      <div style="padding:6px 8px 12px;border-bottom:1px solid rgba(212,175,90,0.35);margin-bottom:6px;">
+        <div class="font-royal" style="font-size:1.35rem;font-weight:700;color:var(--or-clair);">PALAIS LIFE-OS</div>
+        <div style="font-size:0.76rem;color:#e6d3b2;">Centre de commandement</div>
+      </div>
+      <nav id="nav-list"></nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-controls">
+          <button type="button" class="btn btn-dark-outline" onclick="toggleSidebar()">Menu</button>
+          <button type="button" class="btn btn-gold" id="btn-mode-bureau" onclick="setScreenMode('bureau')">Bureau</button>
+          <button type="button" class="btn btn-dark-outline" id="btn-mode-chambre" onclick="setScreenMode('chambre')">Chambre</button>
+          <button type="button" class="btn btn-dark-outline" onclick="togglePalaceFullscreen()">Plein écran</button>
+        </div>
+        <div class="topbar-controls">
+          <span id="live-clock" class="clock-pill">--:--:--</span>
+          <button type="button" class="btn btn-gold" onclick="navigateTo('reveil_aube')">AUBE</button>
+        </div>
+      </header>
+
+      <main id="page-container" class="content-wrap"></main>
+    </div>
+  </div>
+
+  <div id="toast-msg" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'palais_life_os_complete_v1';
+
+    const NAV_ITEMS = [
+      { id: 'accueil', label: 'Accueil' },
+      { id: 'calendrier', label: 'Calendrier' },
+      { id: 'programme', label: 'Mon programme' },
+      { id: 'taches', label: 'Tâches' },
+      { id: 'etudes', label: 'Études' },
+      { id: 'business', label: 'Business et projets' },
+      { id: 'habitudes', label: 'Habitudes' },
+      { id: 'reveil_aube', label: 'Réveil et AUBE' },
+      { id: 'detente', label: 'Espace détente' },
+      { id: 'statistiques', label: 'Statistiques' },
+      { id: 'notes', label: 'Notes' },
+      { id: 'administration', label: 'Administration' },
+      { id: 'parametres', label: 'Paramètres' }
+    ];
+
+    const DAYS_FR = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+
+    const BIRKAT_HEBREW = [
+      'יְבָרֶכְךָ ה׳ וְיִשְׁמְרֶךָ׃',
+      'יָאֵר ה׳ פָּנָיו אֵלֶיךָ וִיחֻנֶּךָּ׃',
+      'יִשָּׂא ה׳ פָּנָיו אֵלֶיךָ וְיָשֵׂם לְךָ שָׁלוֹם׃'
+    ];
+
+    const BIRKAT_FR = [
+      'Que l’Éternel te bénisse et te garde.',
+      'Que l’Éternel fasse luire Sa face vers toi et te fasse grâce.',
+      'Que l’Éternel lève Sa face vers toi et t’accorde la paix.'
+    ];
+
+    const EMOUNAH_MESSAGES = [
+      'Avance aujourd’hui avec confiance et sérénité : chaque effort juste porte son fruit en son temps.',
+      'La gratitude éclaire le regard et transforme les défis en étapes de croissance.',
+      'Une régularité paisible vaut mieux qu’un élan précipité.'
+    ];
+
+    function getDefaultState() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      return {
+        currentPage: 'accueil',
+        screenMode: 'bureau',
+        palaceGateEnabled: true,
+        gateDismissedThisSession: false,
+        calendarView: 'JOUR',
+        selectedDate: todayIso,
+        selectedYear: new Date().getFullYear(),
+        activeProgramId: 'prog-1',
+        programs: [
+          { id: 'prog-1', name: 'Programme Principal — Palais' },
+          { id: 'prog-2', name: 'Programme Intensif Études & Projets' }
+        ],
+        displayName: 'Élie',
+        bedtimeTarget: '23:00',
+        voiceVolume: 0.9,
+        voiceLang: 'fr',
+        voiceAutoRead: true,
+        accentColor: '#6e1529',
+        whatsappPhone: '',
+        googleCalendarUrl: '',
+        externalCalendars: [],
+        activities: [
+          { id: 'act-1', programId: 'prog-1', title: 'Étude matinale & préparation', day: 'Lundi', date: todayIso, start: '08:00', durationMin: 60, category: 'Étude', priority: 'Haute', done: false },
+          { id: 'act-2', programId: 'prog-1', title: 'Session travail & projets', day: 'Lundi', date: todayIso, start: '10:00', durationMin: 90, category: 'Business', priority: 'Haute', done: false },
+          { id: 'act-3', programId: 'prog-2', title: 'Pause & détente salon', day: 'Lundi', date: todayIso, start: '14:30', durationMin: 30, category: 'Détente', priority: 'Moyenne', done: false }
+        ],
+        tasks: [
+          { id: 'tsk-1', title: 'Organiser les priorités de la journée', urgent: true, done: false },
+          { id: 'tsk-2', title: 'Vérifier les échéances de projets', urgent: false, done: true }
+        ],
+        studies: [
+          { id: 'stu-1', subject: 'Matière principale', chapter: 'Chapitre 1', score: '16/20', minutes: 75 }
+        ],
+        projects: [
+          { id: 'prj-1', name: 'Projet principal', client: 'Interne', budgetEur: 1200, status: 'Actif' }
+        ],
+        habits: [
+          { id: 'hab-1', name: 'Hydratation régulière', target: 6, current: 3 },
+          { id: 'hab-2', name: 'Lecture / Révision', target: 1, current: 1 }
+        ],
+        notes: [
+          { id: 'nt-1', text: 'Vérifier l’organisation de l’écran bureau et de la tablette chambre.' }
+        ],
+        alarm: {
+          time: '06:30',
+          days: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'],
+          mode: 'normal',
+          ringtone: 'Carillon Royal',
+          volume: 70,
+          armed: true,
+          challengeA: 14,
+          challengeB: 9,
+          history: []
+        },
+        aube: {
+          step: 1,
+          emunahIndex: 0,
+          netilatStatus: 'En attente'
+        },
+        relax: {
+          scene: 'Cheminée principale',
+          playing: false,
+          remainingSec: 1200,
+          volume: 0.5
+        },
+        timer: {
+          seconds: 1500,
+          running: false,
+          loggedMinutes: 0
+        },
+        supabase: {
+          url: '',
+          anonKey: '',
+          status: 'Non connecté (stockage local actif)'
+        }
+      };
+    }
+
+    let state = loadState();
+    let clockInterval = null;
+    let timerInterval = null;
+    let relaxInterval = null;
+    let relaxAudioCtx = null;
+    let relaxGain = null;
+    let palaceGateSeqToken = 0;
+    let aubeSeqToken = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Sauvegarde locale indisponible:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toast-msg');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+
+    function navigateTo(pageId) {
+      if (!NAV_ITEMS.some(n => n.id === pageId)) return;
+      state.currentPage = pageId;
+      saveState();
+      renderNav();
+      renderPage();
+      if (window.innerWidth <= 960) {
+        document.getElementById('sidebar').classList.add('collapsed');
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('nav-list');
+      nav.innerHTML = NAV_ITEMS.map(item => `
+        <button type="button" class="nav-btn ${state.currentPage === item.id ? 'active' : ''}" onclick="navigateTo('${item.id}')">
+          <span>${escapeHtml(item.label)}</span>
+        </button>
+      `).join('');
+    }
+
+    function setScreenMode(mode) {
+      state.screenMode = mode === 'chambre' ? 'chambre' : 'bureau';
+      saveState();
+      updateModeButtons();
+      renderPage();
+      showToast(state.screenMode === 'chambre' ? 'Mode Chambre actif' : 'Mode Bureau actif');
+    }
+
+    function updateModeButtons() {
+      document.body.classList.toggle('mode-chambre-active', state.screenMode === 'chambre');
+      const b = document.getElementById('btn-mode-bureau');
+      const c = document.getElementById('btn-mode-chambre');
+      if (b) b.className = `btn ${state.screenMode === 'bureau' ? 'btn-gold' : 'btn-dark-outline'}`;
+      if (c) c.className = `btn ${state.screenMode === 'chambre' ? 'btn-gold' : 'btn-dark-outline'}`;
+    }
+
+    function togglePalaceFullscreen() {
+      const target = document.documentElement;
+      const canNativeFs = document.fullscreenEnabled && typeof target.requestFullscreen === 'function';
+      if (canNativeFs) {
+        try {
+          if (!document.fullscreenElement) {
+            target.requestFullscreen().then(() => {
+              showToast('Plein écran activé.');
+            }).catch(() => {
+              document.body.classList.toggle('palace-pseudo-fullscreen');
+              showToast(document.body.classList.contains('palace-pseudo-fullscreen') ? 'Mode plein écran intégré activé.' : 'Mode plein écran intégré quitté.');
+            });
+          } else {
+            document.exitFullscreen().catch(() => {
+              document.body.classList.remove('palace-pseudo-fullscreen');
+            });
+          }
+          return;
+        } catch (e) {
+          // Fallback below for sandboxed iframes
+        }
+      }
+      document.body.classList.toggle('palace-pseudo-fullscreen');
+      showToast(document.body.classList.contains('palace-pseudo-fullscreen') ? 'Mode plein écran intégré activé (iframe restreint).' : 'Mode plein écran intégré quitté.');
+    }
+
+    // Porte d'entrée du Palais
+    function getActiveProgramActivities() {
+      const pid = state.activeProgramId || (state.programs[0] && state.programs[0].id) || 'prog-1';
+      return state.activities.filter(a => !a.programId || a.programId === pid);
+    }
+
+    function createProgram() {
+      const input = document.getElementById('new-prog-name');
+      if (!input || !input.value.trim()) return;
+      const id = 'prog-' + Date.now();
+      state.programs.push({ id, name: input.value.trim() });
+      state.activeProgramId = id;
+      saveState();
+      renderPage();
+      showToast('Nouveau programme créé et activé.');
+    }
+
+    function buildGoogleCalendarUrl(act) {
+      const cleanDate = String(act.date || '').replace(/-/g, '');
+      const [hh = '09', mm = '00'] = String(act.start || '09:00').split(':');
+      const startTotal = toMinutes(act.start);
+      const endTotal = startTotal + Number(act.durationMin || 60);
+      const eHh = String(Math.floor(endTotal / 60) % 24).padStart(2, '0');
+      const eMm = String(endTotal % 60).padStart(2, '0');
+      const startStamp = `${cleanDate}T${hh}${mm}00`;
+      const endStamp = `${cleanDate}T${eHh}${eMm}00`;
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `${act.title} (${act.category})`,
+        dates: `${startStamp}/${endStamp}`,
+        details: `Programme PALAIS LIFE-OS • Priorité ${act.priority}`
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function buildWhatsAppReminderUrl(act) {
+      const phoneDigits = String(state.whatsappPhone || '').replace(/[^\d]/g, '');
+      const text = encodeURIComponent(`Rappel PALAIS LIFE-OS : ${act.title} le ${act.date} à ${act.start} (${act.durationMin} min).`);
+      return phoneDigits
+        ? `https://wa.me/${phoneDigits}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+    }
+
+    function exportActivityIcs(act) {
+      const stamp = String(act.date || '').replace(/-/g, '') + 'T' + String(act.start || '09:00').replace(':', '') + '00';
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Palais Life-OS//FR',
+        'BEGIN:VEVENT',
+        `UID:${act.id}@palais-life-os`,
+        `DTSTART:${stamp}`,
+        `SUMMARY:${String(act.title).replace(/[,;]/g, ' ')}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${act.id}.ics`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Fichier calendrier (.ics) généré.');
+    }
+
+    function addActivity(e) {
+      e.preventDefault();
+      const title = document.getElementById('act-title').value.trim();
+      const date = document.getElementById('act-date').value || state.selectedDate;
+      const start = document.getElementById('act-start').value || '10:00';
+      const durationMin = Math.max(15, Number(document.getElementById('act-duration').value || 60));
+      const category = document.getElementById('act-category').value || 'Étude';
+      const priority = document.getElementById('act-priority').value || 'Normale';
+      if (!title) return;
+      const dObj = new Date(`${date}T12:00:00`);
+      const dayIdx = (dObj.getDay() + 6) % 7;
+      state.activities.push({
+        id: 'act-' + Date.now(),
+        programId: state.activeProgramId || 'prog-1',
+        title,
+        date,
+        day: DAYS_FR[dayIdx] || 'Lundi',
+        start,
+        durationMin,
+        category,
+        priority,
+        done: false
+      });
+      saveState();
+      renderPage();
+      showToast('Activité ajoutée au programme et synchronisée dans les 4 vues.');
+    }
+
+    function initGateState() {
+      const gate = document.getElementById('palace-gate');
+      if (!gate) return;
+      if (!state.palaceGateEnabled || state.gateDismissedThisSession) {
+        gate.classList.add('open');
+      } else {
+        resetPalaceGateClasses(gate);
+        setTimeout(() => {
+          if (!state.gateDismissedThisSession && state.palaceGateEnabled) {
+            gate.classList.add('light-rising', 'hebrew-visible');
+          }
+        }, 120);
+      }
+    }
+
+    function resetPalaceGateClasses(gate) {
+      if (!gate) return;
+      gate.classList.remove(
+        'open',
+        'light-rising',
+        'light-spill',
+        'hebrew-visible',
+        'doors-opening',
+        'interior-revealed',
+        'camera-advance'
+      );
+    }
+
+    async function playPalaceEntranceSequence(saveDismiss) {
+      const gate = document.getElementById('palace-gate');
+      if (!gate) return;
+      const token = ++palaceGateSeqToken;
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      resetPalaceGateClasses(gate);
+      if (reduced) {
+        openPalaceGate(saveDismiss);
+        return;
+      }
+      gate.classList.add('light-rising');
+      await wait(240);
+      if (token !== palaceGateSeqToken) return;
+      gate.classList.add('hebrew-visible');
+      await wait(420);
+      if (token !== palaceGateSeqToken) return;
+      gate.classList.add('doors-opening', 'light-spill');
+      await wait(450);
+      if (token !== palaceGateSeqToken) return;
+      gate.classList.add('interior-revealed', 'camera-advance');
+      await wait(550);
+      if (token !== palaceGateSeqToken) return;
+      openPalaceGate(saveDismiss);
+    }
+
+    function openPalaceGate(saveDismiss) {
+      palaceGateSeqToken++;
+      if (saveDismiss) state.gateDismissedThisSession = true;
+      saveState();
+      const gate = document.getElementById('palace-gate');
+      if (gate) gate.classList.add('open');
+    }
+
+    function reopenPalaceGate() {
+      palaceGateSeqToken++;
+      state.gateDismissedThisSession = false;
+      saveState();
+      const gate = document.getElementById('palace-gate');
+      if (gate) {
+        resetPalaceGateClasses(gate);
+        setTimeout(() => {
+          gate.classList.add('light-rising', 'hebrew-visible');
+        }, 80);
+      }
+    }
+
+    // Synthèse vocale navigateur
+    function getAvailableVoice(langPrefix) {
+      if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+        return null;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const lower = String(langPrefix || 'fr').toLowerCase();
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lower) && !/compact|espeak/i.test(v.name)) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lower)) ||
+        voices[0] ||
+        null
+      );
+    }
+
+    function playFallbackChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(659.25, ctx.currentTime + 0.25);
+        const vol = Math.max(0.02, Math.min(0.25, Number(state.voiceVolume ?? 0.9) * 0.18));
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.46);
+      } catch (e) {
+        // Ignorer si l'audio est bloqué
+      }
+    }
+
+    function speakText(text, langOverride) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
+      const targetLang = langOverride || (state.voiceLang === 'he' ? 'he-IL' : 'fr-FR');
+      const hasSpeech = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
+
+      if (!hasSpeech) {
+        playFallbackChime();
+        showToast('Voix navigateur indisponible sur cet appareil (signal sonore de repli joué).');
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        if (typeof window.speechSynthesis.resume === 'function') {
+          window.speechSynthesis.resume();
+        }
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = targetLang;
+        utter.volume = Math.max(0, Math.min(1, Number(state.voiceVolume ?? 0.9)));
+        const chosenVoice = getAvailableVoice(targetLang.slice(0, 2));
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+        }
+        let spokenStarted = false;
+        utter.onstart = () => {
+          spokenStarted = true;
+        };
+        utter.onerror = () => {
+          if (!spokenStarted) {
+            playFallbackChime();
+            showToast('Voix indisponible sur l’appareil (vérifiez les paramètres TTS Android).');
+          }
+        };
+        window.speechSynthesis.speak(utter);
+
+        // Sur certains appareils Android/iframes, getVoices() est vide tant que voiceschanged n'a pas été émis
+        if ((window.speechSynthesis.getVoices() || []).length === 0) {
+          const onVoicesReady = () => {
+            window.speechSynthesis.removeEventListener('voiceschanged', onVoicesReady);
+            const v = getAvailableVoice(targetLang.slice(0, 2));
+            if (v) utter.voice = v;
+          };
+          window.speechSynthesis.addEventListener('voiceschanged', onVoicesReady, { once: true });
+        }
+      } catch (e) {
+        playFallbackChime();
+        showToast('Erreur de synthèse vocale sur cet appareil.');
+      }
+    }
+
+    function voicePause() {
+      if ('speechSynthesis' in window) window.speechSynthesis.pause();
+    }
+    function voiceResume() {
+      if ('speechSynthesis' in window) window.speechSynthesis.resume();
+    }
+    function voiceStop() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // Gestion partagée des activités (Calendrier & Programme)
+    function toMinutes(hhmm) {
+      const [h, m] = String(hhmm || '08:00').split(':').map(Number);
+      return (Number.isFinite(h) ? h : 8) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function findConflicts(list) {
+      const conflicts = [];
+      for (let i = 0; i < list.length; i++) {
+        for (let j = i + 1; j < list.length; j++) {
+          const a = list[i], b = list[j];
+          if (a.date !== b.date) continue;
+          const sA = toMinutes(a.start), eA = sA + Number(a.durationMin || 30);
+          const sB = toMinutes(b.start), eB = sB + Number(b.durationMin || 30);
+          if (sA < eB && sB < eA) {
+            conflicts.push(`${a.title} (${a.start}) et ${b.title} (${b.start})`);
+          }
+        }
+      }
+      return conflicts;
+    }
+
+    function addActivity(e) {
+      e.preventDefault();
+      const title = document.getElementById('act-title').value.trim();
+      const date = document.getElementById('act-date').value || state.selectedDate;
+      const start = document.getElementById('act-start').value || '10:00';
+      const durationMin = Math.max(15, Number(document.getElementById('act-duration').value || 60));
+      const category = document.getElementById('act-category').value || 'Étude';
+      const priority = document.getElementById('act-priority').value || 'Normale';
+      if (!title) return;
+      const dObj = new Date(`${date}T12:00:00`);
+      const dayIdx = (dObj.getDay() + 6) % 7;
+      state.activities.push({
+        id: 'act-' + Date.now(),
+        title,
+        date,
+        day: DAYS_FR[dayIdx] || 'Lundi',
+        start,
+        durationMin,
+        category,
+        priority,
+        done: false
+      });
+      saveState();
+      renderPage();
+      showToast('Activité ajoutée et synchronisée.');
+    }
+
+    function editActivity(id) {
+      const item = state.activities.find(a => a.id === id);
+      if (!item) return;
+      const newTitle = prompt('Titre de l’activité :', item.title);
+      if (newTitle === null) return;
+      const newStart = prompt('Heure de début (HH:MM) :', item.start);
+      if (newStart === null) return;
+      const newDate = prompt('Date (AAAA-MM-JJ) :', item.date);
+      if (newDate === null) return;
+      if (newTitle.trim()) item.title = newTitle.trim();
+      if (/^\d{2}:\d{2}$/.test(newStart.trim())) item.start = newStart.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) item.date = newDate.trim();
+      saveState();
+      renderPage();
+      showToast('Activité mise à jour dans toutes les vues.');
+    }
+
+    function shiftActivity(id, deltaMin) {
+      const item = state.activities.find(a => a.id === id);
+      if (!item) return;
+      const total = Math.max(0, Math.min(23 * 60 + 30, toMinutes(item.start) + deltaMin));
+      const h = String(Math.floor(total / 60)).padStart(2, '0');
+      const m = String(total % 60).padStart(2, '0');
+      item.start = `${h}:${m}`;
+      saveState();
+      renderPage();
+    }
+
+    function toggleActivityDone(id) {
+      const item = state.activities.find(a => a.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderPage();
+    }
+
+    function deleteActivity(id) {
+      state.activities = state.activities.filter(a => a.id !== id);
+      saveState();
+      renderPage();
+      showToast('Activité supprimée.');
+    }
+
+    // Rendu des vues
+    function renderPage() {
+      const container = document.getElementById('page-container');
+      switch (state.currentPage) {
+        case 'accueil': container.innerHTML = renderAccueil(); break;
+        case 'calendrier': container.innerHTML = renderCalendrier(); break;
+        case 'programme': container.innerHTML = renderProgramme(); break;
+        case 'taches': container.innerHTML = renderTaches(); break;
+        case 'etudes': container.innerHTML = renderEtudes(); break;
+        case 'business': container.innerHTML = renderBusiness(); break;
+        case 'habitudes': container.innerHTML = renderHabitudes(); break;
+        case 'reveil_aube': container.innerHTML = renderReveilAube(); break;
+        case 'detente': container.innerHTML = renderDetente(); break;
+        case 'statistiques': container.innerHTML = renderStatistiques(); break;
+        case 'notes': container.innerHTML = renderNotes(); break;
+        case 'administration': container.innerHTML = renderAdministration(); break;
+        case 'parametres': container.innerHTML = renderParametres(); break;
+        default: container.innerHTML = renderAccueil();
+      }
+      if (document.body.classList.contains('palace-pseudo-fullscreen') && !document.getElementById('exit-pseudo-fs-btn')) {
+        const exitBtn = document.createElement('div');
+        exitBtn.id = 'exit-pseudo-fs-btn';
+        exitBtn.style.cssText = 'position:fixed;top:12px;right:12px;z-index:85;';
+        exitBtn.innerHTML = '<button type="button" class="btn btn-gold" onclick="togglePalaceFullscreen()">Quitter plein écran</button>';
+        container.prepend(exitBtn);
+      }
+    }
+
+    function renderAccueil() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const greeting = now.getHours() < 18 ? 'Bonjour' : 'Bonsoir';
+      const progActs = getActiveProgramActivities();
+      const dayActs = progActs.filter(a => a.date === state.selectedDate).sort((a, b) => a.start.localeCompare(b.start));
+      const doneCount = dayActs.filter(a => a.done).length;
+      const pct = dayActs.length ? Math.round((doneCount / dayActs.length) * 100) : 0;
+      const nextAct = dayActs.find(a => !a.done) || dayActs[0];
+      const emunahMsg = EMOUNAH_MESSAGES[state.aube.emunahIndex % EMOUNAH_MESSAGES.length];
+      const activeProg = state.programs.find(p => p.id === state.activeProgramId) || state.programs[0];
+
+      return `
+        <section class="royal-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--or-clair);">
+                Mode ${state.screenMode === 'chambre' ? 'Chambre' : 'Bureau'} • ${escapeHtml(activeProg ? activeProg.name : 'Programme')}
+              </div>
+              <h2 class="font-royal" style="font-size:1.85rem;margin:4px 0;">${greeting}, ${escapeHtml(state.displayName)}</h2>
+              <div style="font-size:0.9rem;color:#f3e5cb;">${escapeHtml(dateStr)}</div>
+              <p style="margin:8px 0 0;font-size:0.88rem;color:#fff7e6;">${escapeHtml(emunahMsg)}</p>
+            </div>
+            <div class="inscription-hebrew font-hebrew">שִׁוִּיתִי ה׳ לְנֶגְדִּי תָמִיד</div>
+          </div>
+        </section>
+
+        <section class="grid-4">
+          <div class="royal-card">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--texte-doux);">PROCHAINE ACTIVITÉ</div>
+            <div class="font-royal" style="font-size:1.3rem;font-weight:700;color:var(--rubis);margin-top:6px;">
+              ${nextAct ? `${escapeHtml(nextAct.start)} — ${escapeHtml(nextAct.title)}` : 'Aucune activité prévue'}
+            </div>
+          </div>
+          <div class="royal-card">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--texte-doux);">PROGRESSION DU JOUR</div>
+            <div class="font-royal" style="font-size:1.45rem;font-weight:700;color:var(--rubis);margin-top:6px;">${pct}% (${doneCount}/${dayActs.length})</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          </div>
+          <div class="royal-card">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--texte-doux);">PROCHAIN RÉVEIL</div>
+            <div class="font-royal" style="font-size:1.45rem;font-weight:700;color:var(--rubis);margin-top:6px;">${escapeHtml(state.alarm.time)}</div>
+            <div style="font-size:0.8rem;color:var(--texte-doux);">${state.alarm.armed ? 'Réveil activé' : 'Désactivé'} • Coucher ${escapeHtml(state.bedtimeTarget)}</div>
+          </div>
+          <div class="royal-card">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--texte-doux);">ACCÈS RAPIDES</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-primary" onclick="navigateTo('calendrier')">Calendrier</button>
+              <button type="button" class="btn btn-gold" onclick="navigateTo('detente')">Salon</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid-2">
+          <div class="royal-card">
+            <h3 class="font-royal" style="font-size:1.4rem;margin:0 0 10px;">Agenda du jour</h3>
+            ${dayActs.length ? dayActs.map(a => `
+              <div class="activity-chip" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong>${escapeHtml(a.start)}</strong> (${Number(a.durationMin)} min) — <strong>${escapeHtml(a.title)}</strong>
+                  <div style="font-size:0.78rem;color:var(--texte-doux);">${escapeHtml(a.category)} • ${escapeHtml(a.priority)}</div>
+                </div>
+                <button type="button" class="btn btn-outline" onclick="toggleActivityDone('${a.id}')">${a.done ? 'Fait' : 'Valider'}</button>
+              </div>
+            `).join('') : '<p style="color:var(--texte-doux);">Aucune activité enregistrée pour cette date.</p>'}
+          </div>
+
+          <div class="royal-card">
+            <h3 class="font-royal" style="font-size:1.4rem;margin:0 0 10px;">Tâches & Projets en cours</h3>
+            ${state.tasks.map(t => `
+              <div style="padding:7px 0;border-bottom:1px solid var(--bordure);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span style="${t.done ? 'text-decoration:line-through;color:var(--texte-doux);' : ''}">${escapeHtml(t.title)}</span>
+                <button type="button" class="btn btn-outline" onclick="toggleTask('${t.id}')">${t.done ? 'Rouvrir' : 'Terminer'}</button>
+              </div>
+            `).join('')}
+            <div style="margin-top:12px;font-size:0.86rem;color:var(--texte-doux);">
+              Projets actifs : <strong>${state.projects.length}</strong> • Habitudes : <strong>${state.habits.length}</strong>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderActivityFormCard() {
+      return `
+        <div class="royal-card">
+          <h3 class="font-royal" style="font-size:1.4rem;margin:0 0 12px;">Ajouter une activité (synchronisée sur toutes les vues)</h3>
+          <form onsubmit="addActivity(event)" class="grid-4">
+            <div>
+              <label for="act-title">Titre</label>
+              <input id="act-title" type="text" placeholder="Ex. Réunion ou révision" required />
+            </div>
+            <div>
+              <label for="act-date">Date</label>
+              <input id="act-date" type="date" value="${escapeHtml(state.selectedDate)}" required />
+            </div>
+            <div>
+              <label for="act-start">Heure (HH:MM)</label>
+              <input id="act-start" type="time" value="10:00" required />
+            </div>
+            <div>
+              <label for="act-duration">Durée (minutes)</label>
+              <input id="act-duration" type="number" min="15" max="720" value="60" required />
+            </div>
+            <div>
+              <label for="act-category">Catégorie</label>
+              <select id="act-category">
+                <option value="Étude">Étude</option>
+                <option value="Business">Business</option>
+                <option value="Spiritualité">Spiritualité</option>
+                <option value="Santé">Santé</option>
+                <option value="Détente">Détente</option>
+              </select>
+            </div>
+            <div>
+              <label for="act-priority">Priorité</label>
+              <select id="act-priority">
+                <option value="Haute">Haute</option>
+                <option value="Moyenne">Moyenne</option>
+                <option value="Basse">Basse</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Enregistrer l’activité</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderActivityListActions(a) {
+      const gcalUrl = buildGoogleCalendarUrl(a);
+      const waUrl = buildWhatsAppReminderUrl(a);
+      return `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          <button type="button" class="btn btn-outline" onclick="editActivity('${a.id}')">Modifier</button>
+          <button type="button" class="btn btn-outline" onclick="shiftActivity('${a.id}', -30)">-30m</button>
+          <button type="button" class="btn btn-outline" onclick="shiftActivity('${a.id}', 30)">+30m</button>
+          <a class="btn btn-outline" href="${gcalUrl}" target="_blank" rel="noopener noreferrer">Google Agenda</a>
+          <a class="btn btn-outline" href="${waUrl}" target="_blank" rel="noopener noreferrer">Rappel WhatsApp</a>
+          <button type="button" class="btn btn-outline" onclick="exportActivityIcs(state.activities.find(x => x.id === '${a.id}'))">.ICS</button>
+          <button type="button" class="btn btn-danger" onclick="deleteActivity('${a.id}')">Supprimer</button>
+        </div>
+      `;
+    }
+
+    function renderCalendrier() {
+      const view = state.calendarView || 'JOUR';
+      const progActs = getActiveProgramActivities();
+      const conflicts = findConflicts(progActs);
+      const selectedDate = state.selectedDate;
+      const baseDate = new Date(`${selectedDate}T12:00:00`);
+      const dayOffset = (baseDate.getDay() + 6) % 7;
+      const mondayDate = new Date(baseDate);
+      mondayDate.setDate(baseDate.getDate() - dayOffset);
+
+      let subViewHtml = '';
+      if (view === 'JOUR') {
+        const dayActs = progActs.filter(a => a.date === selectedDate).sort((a, b) => a.start.localeCompare(b.start));
+        subViewHtml = `
+          <div class="royal-card">
+            <h3 class="font-royal" style="font-size:1.4rem;margin:0 0 10px;">Calendrier Journalier — ${escapeHtml(selectedDate)}</h3>
+            ${dayActs.length ? dayActs.map(a => `
+              <div class="activity-chip" style="margin-bottom:10px;">
+                <strong>${escapeHtml(a.start)}</strong> (${Number(a.durationMin)} min) • <strong>${escapeHtml(a.title)}</strong>
+                <div style="font-size:0.8rem;color:var(--texte-doux);">${escapeHtml(a.category)} • Priorité ${escapeHtml(a.priority)} • ${a.done ? 'Terminée' : 'À faire'}</div>
+                ${renderActivityListActions(a)}
+              </div>
+            `).join('') : '<p style="color:var(--texte-doux);">Aucune activité à cette date dans ce programme.</p>'}
+          </div>
+        `;
+      } else if (view === 'SEMAINE') {
+        const cols = DAYS_FR.map((label, idx) => {
+          const d = new Date(mondayDate);
+          d.setDate(mondayDate.getDate() + idx);
+          const iso = d.toISOString().slice(0, 10);
+          const list = progActs.filter(a => a.date === iso).sort((a, b) => a.start.localeCompare(b.start));
+          return `
+            <div class="day-cell ${iso === selectedDate ? 'today' : ''}">
+              <div style="font-weight:700;font-size:0.86rem;">${label} <span style="color:var(--texte-doux);font-weight:500;">${iso}</span></div>
+              ${list.map(a => `
+                <div class="activity-chip">
+                  <strong>${escapeHtml(a.start)}</strong> ${escapeHtml(a.title)}
+                  ${renderActivityListActions(a)}
+                </div>
+              `).join('') || '<span style="font-size:0.78rem;color:var(--texte-doux);">Libre</span>'}
+            </div>
+          `;
+        }).join('');
+        subViewHtml = `<div class="royal-card"><h3 class="font-royal" style="font-size:1.4rem;margin:0 0 10px;">Calendrier Hebdomadaire</h3><div class="week-grid">${cols}</div></div>`;
+      } else if (view === 'MOIS') {
+        const y = baseDate.getFullYear();
+        const m = baseDate.getMonth();
+        const firstDay = new Date(y, m, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) {
+          cells.push('<div class="day-cell" style="opacity:0.45;"></div>');
+        }
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const list = progActs.filter(a => a.date === iso);
+          cells.push(`
+            <div class="day-cell ${iso === selectedDate ? 'today' : ''}" onclick="state.selectedDate='${iso}';saveState();renderPage();" style="cursor:pointer;">
+              <div style="font-weight:700;">${dayNum}</div>
+              ${list.map(a => `<div class="activity-chip">${escapeHtml(a.start)} ${escapeHtml(a.title)}</div>`).join('')}
+            </div>
+          `);
+        }
+        subViewHtml = `
+          <div class="royal-card">
+            <h3 class="font-royal" style="font-size:1.4rem;margin:0 0 10px;">Calendrier Mensuel — ${baseDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h3>
+            <div class="month-grid">${cells.join('')}</div>
+          </div>
+        `;
+      } else {
+        const yr = Number(state.selectedYear || baseDate.getFullYear());
+        const months = Array.from({ length: 12 }, (_, idx) => {
+          const prefix = `${yr}-${String(idx + 1).padStart(2, '0')}`;
+          const count = progActs.filter(a => a.date && a.date.startsWith(prefix)).length;
+          const mLabel = new Date(yr, idx, 1).toLocaleDateString('fr-FR', { month: 'long' });
+          return `
+            <div class="day-cell" style="cursor:pointer;" onclick="state.selectedDate='${prefix}-01';state.calendarView='MOIS';saveState();renderPage();">
+              <strong>${escapeHtml(mLabel)} ${yr}</strong>
+              <span style="font-size:0.84rem;color:var(--rubis);font-weight:700;">${count} activité(s)</span>
+            </div>
+          `;
+        }).join('');
+        subViewHtml = `
+          <div class="royal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <h3 class="font-royal" style="font-size:1.4rem;margin:0;">Calendrier Annuel — ${yr}</h3>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-outline" onclick="state.selectedYear=${yr - 1};saveState();renderPage();">Année -1</button>
+                <button type="button" class="btn btn-outline" onclick="state.selectedYear=${yr + 1};saveState();renderPage();">Année +1</button>
+              </div>
+            </div>
+            <div class="year-grid">${months}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="royal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="cal-switcher" role="tablist" aria-label="Sélecteur de vue calendrier">
+              ${['JOUR', 'SEMAINE', 'MOIS', 'ANNÉE'].map(v => `
+                <button type="button" class="btn btn-outline cal-tab ${view === v ? 'active' : ''}" onclick="state.calendarView='${v}';saveState();renderPage();">${v}</button>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select aria-label="Programme actif" style="max-width:240px;" onchange="state.activeProgramId=this.value;saveState();renderPage();">
+                ${state.programs.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === state.activeProgramId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+              </select>
+              <input type="date" style="max-width:180px;" value="${escapeHtml(selectedDate)}" onchange="state.selectedDate=this.value;saveState();renderPage();" />
+            </div>
+          </div>
+          ${conflicts.length ? `<div class="conflict-alert" style="margin-top:12px;">Conflit horaire détecté : ${conflicts.map(escapeHtml).join(' | ')}</div>` : ''}
+        </section>
+        ${renderActivityFormCard()}
+        ${subViewHtml}
+      `;
+    }
+
+    function renderProgramme() {
+      const progActs = getActiveProgramActivities().sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 10px;">Programmes personnels & Rappels externes</h2>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label for="prog-select">Programme actif</label>
+              <select id="prog-select" onchange="state.activeProgramId=this.value;saveState();renderPage();">
+                ${state.programs.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === state.activeProgramId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="new-prog-name">Nouveau programme</label>
+              <input id="new-prog-name" type="text" placeholder="Ex. Programme Hiver / Examens" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" class="btn btn-gold" style="width:100%;" onclick="createProgram()">Créer & Activer</button>
+            </div>
+          </div>
+        </section>
+        ${renderActivityFormCard()}
+        <section class="royal-card">
+          <h3 class="font-royal" style="font-size:1.4rem;margin:0 0 10px;">Activités du programme (${progActs.length})</h3>
+          ${progActs.length ? progActs.map(a => `
+            <div class="activity-chip" style="margin-bottom:10px;">
+              <strong>${escapeHtml(a.date)}</strong> à <strong>${escapeHtml(a.start)}</strong> (${Number(a.durationMin)} min) — <strong>${escapeHtml(a.title)}</strong>
+              <div style="font-size:0.8rem;color:var(--texte-doux);">${escapeHtml(a.category)} • ${escapeHtml(a.priority)}</div>
+              ${renderActivityListActions(a)}
+            </div>
+          `).join('') : '<p style="color:var(--texte-doux);">Aucune activité dans ce programme.</p>'}
+        </section>
+      `;
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderPage(); }
+    }
+    function addTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-task-title');
+      const urgent = document.getElementById('new-task-urgent').checked;
+      if (!input.value.trim()) return;
+      state.tasks.push({ id: 'tsk-' + Date.now(), title: input.value.trim(), urgent, done: false });
+      saveState();
+      renderPage();
+    }
+    function renderTaches() {
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 10px;">Tâches et priorités</h2>
+          <form onsubmit="addTask(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+            <input id="new-task-title" type="text" placeholder="Nouvelle tâche..." style="flex:1;min-width:220px;" required />
+            <label style="margin:0;display:flex;align-items:center;gap:6px;"><input id="new-task-urgent" type="checkbox" style="width:auto;" /> Urgente</label>
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </form>
+          ${state.tasks.map(t => `
+            <div style="padding:10px;border:1px solid var(--bordure);border-radius:10px;background:#fff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <strong style="${t.done ? 'text-decoration:line-through;color:var(--texte-doux);' : ''}">${escapeHtml(t.title)}</strong>
+                ${t.urgent ? '<span style="margin-left:8px;color:#8f1d2c;font-size:0.78rem;font-weight:700;">URGENTE</span>' : ''}
+              </div>
+              <button type="button" class="btn btn-outline" onclick="toggleTask('${t.id}')">${t.done ? 'Rouvrir' : 'Terminer'}</button>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function addStudy(e) {
+      e.preventDefault();
+      const subject = document.getElementById('stu-sub').value.trim();
+      const chapter = document.getElementById('stu-chap').value.trim();
+      const score = document.getElementById('stu-score').value.trim() || '—';
+      const minutes = Math.max(5, Number(document.getElementById('stu-min').value || 30));
+      if (!subject || !chapter) return;
+      state.studies.push({ id: 'stu-' + Date.now(), subject, chapter, score, minutes });
+      saveState();
+      renderPage();
+    }
+    function renderEtudes() {
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 10px;">Études et formation</h2>
+          <form onsubmit="addStudy(event)" class="grid-4" style="margin-bottom:14px;">
+            <div><label for="stu-sub">Matière</label><input id="stu-sub" type="text" required /></div>
+            <div><label for="stu-chap">Chapitre / Module</label><input id="stu-chap" type="text" required /></div>
+            <div><label for="stu-score">Résultat / Note</label><input id="stu-score" type="text" placeholder="16/20" /></div>
+            <div><label for="stu-min">Durée (min)</label><input id="stu-min" type="number" min="5" value="45" /></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">Ajouter une entrée d’étude</button></div>
+          </form>
+          ${state.studies.map(s => `
+            <div class="activity-chip" style="margin-bottom:8px;">
+              <strong>${escapeHtml(s.subject)}</strong> — ${escapeHtml(s.chapter)} (${Number(s.minutes)} min • Note : ${escapeHtml(s.score)})
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function addProject(e) {
+      e.preventDefault();
+      const name = document.getElementById('prj-name').value.trim();
+      const client = document.getElementById('prj-client').value.trim() || 'Interne';
+      const budgetEur = Number(document.getElementById('prj-budget').value || 0);
+      const status = document.getElementById('prj-status').value;
+      if (!name) return;
+      state.projects.push({ id: 'prj-' + Date.now(), name, client, budgetEur, status });
+      saveState();
+      renderPage();
+    }
+    function renderBusiness() {
+      const totalBudget = state.projects.reduce((acc, p) => acc + Number(p.budgetEur || 0), 0);
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 6px;">Business et projets</h2>
+          <p style="margin:0 0 12px;color:var(--texte-doux);">Montant cumulé saisi : <strong>${totalBudget} €</strong></p>
+          <form onsubmit="addProject(event)" class="grid-4" style="margin-bottom:14px;">
+            <div><label for="prj-name">Projet</label><input id="prj-name" type="text" required /></div>
+            <div><label for="prj-client">Client / Pôle</label><input id="prj-client" type="text" /></div>
+            <div><label for="prj-budget">Montant (€)</label><input id="prj-budget" type="number" min="0" value="500" /></div>
+            <div><label for="prj-status">Statut</label><select id="prj-status"><option>Actif</option><option>En attente</option><option>Terminé</option></select></div>
+            <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary">Ajouter le projet</button></div>
+          </form>
+          ${state.projects.map(p => `
+            <div class="activity-chip" style="margin-bottom:8px;">
+              <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.client)}) — <strong>${Number(p.budgetEur)} €</strong> • ${escapeHtml(p.status)}
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function addHabit(e) {
+      e.preventDefault();
+      const name = document.getElementById('hab-name').value.trim();
+      const target = Math.max(1, Number(document.getElementById('hab-target').value || 1));
+      if (!name) return;
+      state.habits.push({ id: 'hab-' + Date.now(), name, target, current: 0 });
+      saveState();
+      renderPage();
+    }
+    function incHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (h) { h.current = Math.min(h.target, h.current + 1); saveState(); renderPage(); }
+    }
+    function renderHabitudes() {
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 10px;">Habitudes personnelles</h2>
+          <form onsubmit="addHabit(event)" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <input id="hab-name" type="text" placeholder="Nouvelle habitude..." style="flex:1;min-width:200px;" required />
+            <input id="hab-target" type="number" min="1" max="50" value="1" style="max-width:110px;" required />
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+          </form>
+          ${state.habits.map(h => `
+            <div style="padding:10px;border:1px solid var(--bordure);border-radius:10px;background:#fff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div><strong>${escapeHtml(h.name)}</strong> — ${Number(h.current)} / ${Number(h.target)}</div>
+              <button type="button" class="btn btn-outline" onclick="incHabit('${h.id}')">+1 validation</button>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    // Réveil et Expérience AUBE
+    function triggerTestAlarm() {
+      const a = Number(state.alarm.challengeA || 14);
+      const b = Number(state.alarm.challengeB || 9);
+      const ans = prompt(`Défi mathématique de réveil : combien font ${a} + ${b} ?`);
+      if (ans === null) return;
+      if (Number(ans.trim()) === a + b) {
+        state.alarm.history.unshift(`${new Date().toLocaleTimeString('fr-FR')} — Validé (${state.alarm.mode})`);
+        saveState();
+        showToast('Défi réussi, réveil acquitté.');
+      } else {
+        showToast('Réponse incorrecte : réessayez pour valider.');
+      }
+      renderPage();
+    }
+
+    async function runAubeSequence() {
+      const token = ++aubeSeqToken;
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const emunah = EMOUNAH_MESSAGES[state.aube.emunahIndex % EMOUNAH_MESSAGES.length];
+      for (let s = 1; s <= 10; s++) {
+        if (token !== aubeSeqToken) return;
+        state.aube.step = s;
+        saveState();
+        renderPage();
+        if (state.voiceAutoRead) {
+          if (s === 7) speakText(`${BIRKAT_FR.join(' ')}`, 'fr-FR');
+          if (s === 8) speakText(emunah, 'fr-FR');
+          if (s === 9) speakText('Lève-toi avec confiance et commence ta journée par Netilat Yadaim.', 'fr-FR');
+        }
+        await wait(650);
+      }
+      if (token === aubeSeqToken) {
+        navigateTo('accueil');
+      }
+    }
+
+    function renderReveilAube() {
+      const stepLabels = [
+        '1. Obscurité',
+        '2. Lumière progressive',
+        '3. Lever de soleil doré',
+        '4. Ouverture des portes du palais',
+        '5. Avancée de caméra',
+        '6. Birkat Cohanim (Hébreu)',
+        '7. Traduction & Lecture vocale',
+        '8. Message d’Emouna',
+        '9. Netilat Yadaim',
+        '10. Transition vers l’accueil'
+      ];
+      const idx = Math.max(0, Math.min(9, Number(state.aube.step || 1) - 1));
+      const emunah = EMOUNAH_MESSAGES[state.aube.emunahIndex % EMOUNAH_MESSAGES.length];
+
+      return `
+        <section class="grid-2">
+          <div class="royal-card">
+            <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 8px;">Réveil (Mode Web)</h2>
+            <p style="font-size:0.84rem;color:var(--texte-doux);margin:0 0 12px;">
+              Limite navigateur : une alarme web ne remplace pas une alarme système native Android lorsque l’application est fermée ou mise en veille.
+            </p>
+            <div class="grid-2">
+              <div>
+                <label for="alm-time">Heure du réveil</label>
+                <input id="alm-time" type="time" value="${escapeHtml(state.alarm.time)}" onchange="state.alarm.time=this.value;saveState();" />
+              </div>
+              <div>
+                <label for="alm-mode">Difficulté</label>
+                <select id="alm-mode" onchange="state.alarm.mode=this.value;saveState();">
+                  <option value="normal" ${state.alarm.mode === 'normal' ? 'selected' : ''}>Normal</option>
+                  <option value="strict" ${state.alarm.mode === 'strict' ? 'selected' : ''}>Strict</option>
+                  <option value="extreme" ${state.alarm.mode === 'extreme' ? 'selected' : ''}>Extrême</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="btn btn-gold" onclick="triggerTestAlarm()">Tester le réveil & défi</button>
+              <button type="button" class="btn btn-outline" onclick="state.alarm.armed=!state.alarm.armed;saveState();renderPage();">${state.alarm.armed ? 'Désactiver' : 'Activer'}</button>
+            </div>
+            <div style="margin-top:12px;font-size:0.84rem;color:var(--texte-doux);">
+              Historique : ${state.alarm.history.length ? escapeHtml(state.alarm.history.join(' | ')) : 'Aucun déclenchement enregistré.'}
+            </div>
+          </div>
+
+          <div class="royal-card">
+            <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 8px;">Expérience AUBE</h2>
+            <div style="padding:10px;border-radius:10px;background:#f7efe0;border:1px solid var(--bordure);margin-bottom:10px;">
+              <strong>Étape active :</strong> ${escapeHtml(stepLabels[idx])}
+            </div>
+            <div class="inscription-hebrew font-hebrew" style="text-align:center;margin-bottom:8px;">
+              ${BIRKAT_HEBREW.map(escapeHtml).join('<br/>')}
+            </div>
+            <p style="font-size:0.88rem;margin:6px 0;">${BIRKAT_FR.map(escapeHtml).join(' ')}</p>
+            <p style="font-size:0.88rem;color:var(--rubis);font-weight:600;margin:6px 0 12px;">${escapeHtml(emunah)}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="runAubeSequence()">Lancer la séquence AUBE</button>
+              <button type="button" class="btn btn-outline" onclick="speakText(BIRKAT_FR.join(' '), 'fr-FR')">Lire bénédiction</button>
+              <button type="button" class="btn btn-outline" onclick="voiceStop()">Arrêter voix</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // Espace détente & cheminée animée
+    function ensureRelaxAudio() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      if (!relaxAudioCtx) {
+        relaxAudioCtx = new AudioCtx();
+        const bufferSize = relaxAudioCtx.sampleRate * 2;
+        const buffer = relaxAudioCtx.createBuffer(1, bufferSize, relaxAudioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.25;
+        }
+        const noise = relaxAudioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = relaxAudioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 420;
+
+        relaxGain = relaxAudioCtx.createGain();
+        relaxGain.gain.value = Number(state.relax.volume || 0.5) * 0.2;
+
+        noise.connect(filter);
+        filter.connect(relaxGain);
+        relaxGain.connect(relaxAudioCtx.destination);
+        noise.start();
+      }
+      if (relaxAudioCtx.state === 'suspended') {
+        relaxAudioCtx.resume().catch(() => {});
+      }
+      return true;
+    }
+
+    function stopRelaxSound() {
+      state.relax.playing = false;
+      clearInterval(relaxInterval);
+      if (relaxGain && relaxAudioCtx) {
+        try {
+          relaxGain.gain.setTargetAtTime(0.0001, relaxAudioCtx.currentTime, 0.15);
+        } catch (e) {}
+      }
+      saveState();
+      renderPage();
+    }
+
+    function toggleRelaxSound() {
+      if (state.relax.playing) {
+        stopRelaxSound();
+        return;
+      }
+      if (!ensureRelaxAudio()) {
+        showToast('Audio Web Audio indisponible sur cet appareil.');
+        return;
+      }
+      if (!state.relax.remainingSec || state.relax.remainingSec <= 0) {
+        state.relax.remainingSec = 1200;
+      }
+      if (relaxGain && relaxAudioCtx) {
+        relaxGain.gain.setTargetAtTime(Number(state.relax.volume || 0.5) * 0.2, relaxAudioCtx.currentTime, 0.1);
+      }
+      state.relax.playing = true;
+      saveState();
+      clearInterval(relaxInterval);
+      relaxInterval = setInterval(() => {
+        if (!state.relax.playing) return;
+        state.relax.remainingSec = Math.max(0, state.relax.remainingSec - 1);
+        if (state.relax.remainingSec === 0) {
+          stopRelaxSound();
+          showToast('Minuterie de détente terminée.');
+        } else {
+          saveState();
+          if (state.currentPage === 'detente') renderPage();
+        }
+      }, 1000);
+      renderPage();
+    }
+
+    function renderDetente() {
+      const mins = Math.floor(Number(state.relax.remainingSec || 0) / 60);
+      const secs = String(Number(state.relax.remainingSec || 0) % 60).padStart(2, '0');
+      const mood = state.relax.scene || 'Cheminée principale';
+      const moodClass = mood.toLowerCase().includes('nuit') ? 'mood-nuit' : (mood.toLowerCase().includes('coucher') ? 'mood-crepuscule' : 'mood-jour');
+
+      return `
+        <section class="royal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h2 class="font-royal" style="font-size:1.55rem;margin:0;">Espace détente — Salon du Palais</h2>
+              <p style="margin:4px 0 0;font-size:0.84rem;color:var(--texte-doux);">
+                Synthèse sonore Web Audio (aucun fichier audio externe intégré dans le dépôt). Minuterie : ${mins}:${secs}.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select aria-label="Ambiance visuelle" style="max-width:220px;" onchange="state.relax.scene=this.value;saveState();renderPage();">
+                <option value="Cheminée principale" ${mood === 'Cheminée principale' ? 'selected' : ''}>Cheminée principale</option>
+                <option value="Salon de jour" ${mood === 'Salon de jour' ? 'selected' : ''}>Salon de jour</option>
+                <option value="Salon au coucher du soleil" ${mood === 'Salon au coucher du soleil' ? 'selected' : ''}>Salon au coucher du soleil</option>
+                <option value="Salon de nuit" ${mood === 'Salon de nuit' ? 'selected' : ''}>Salon de nuit</option>
+              </select>
+              <button type="button" class="btn btn-gold" onclick="toggleRelaxSound()">${state.relax.playing ? 'Arrêter le son' : 'Démarrer le son'}</button>
+              <button type="button" class="btn btn-outline" onclick="state.relax.remainingSec=1200;saveState();renderPage();">20 min</button>
+              <button type="button" class="btn btn-outline" onclick="state.relax.remainingSec=2700;saveState();renderPage();">45 min</button>
+            </div>
+          </div>
+          <div class="hearth-box ${moodClass}">
+            <div class="wall-warmth-glow"></div>
+            <div class="flame f-outer-left"></div>
+            <div class="flame f-left"></div>
+            <div class="flame"></div>
+            <div class="flame f-core"></div>
+            <div class="flame f-right"></div>
+            <div class="flame f-outer-right"></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function toggleTimer() {
+      if (state.timer.running) {
+        state.timer.running = false;
+        clearInterval(timerInterval);
+        saveState();
+        renderPage();
+        return;
+      }
+      state.timer.running = true;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.timer.running) return;
+        if (state.timer.seconds > 0) {
+          state.timer.seconds -= 1;
+          saveState();
+        } else {
+          state.timer.running = false;
+          state.timer.loggedMinutes += 25;
+          clearInterval(timerInterval);
+          saveState();
+          showToast('Session terminée et enregistrée.');
+        }
+        if (state.currentPage === 'statistiques' || document.getElementById('timer-display')) {
+          const disp = document.getElementById('timer-display');
+          if (disp) disp.textContent = formatSec(state.timer.seconds);
+        }
+      }, 1000);
+      renderPage();
+    }
+
+    function formatSec(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderStatistiques() {
+      const totalActs = state.activities.length;
+      const doneActs = state.activities.filter(a => a.done).length;
+      const studyMin = state.studies.reduce((sum, x) => sum + Number(x.minutes || 0), 0);
+      return `
+        <section class="grid-3">
+          <div class="royal-card">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--texte-doux);">ACTIVITÉS TERMINÉES</div>
+            <div class="font-royal" style="font-size:1.6rem;font-weight:700;color:var(--rubis);">${doneActs} / ${totalActs}</div>
+          </div>
+          <div class="royal-card">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--texte-doux);">TEMPS D’ÉTUDE SAISI</div>
+            <div class="font-royal" style="font-size:1.6rem;font-weight:700;color:var(--rubis);">${studyMin} min</div>
+          </div>
+          <div class="royal-card">
+            <div style="font-size:0.78rem;font-weight:700;color:var(--texte-doux);">CHRONOMÈTRE</div>
+            <div id="timer-display" class="font-royal" style="font-size:1.6rem;font-weight:700;color:var(--rubis);">${formatSec(state.timer.seconds)}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn-primary" onclick="toggleTimer()">${state.timer.running ? 'Pause' : 'Démarrer'}</button>
+              <button type="button" class="btn btn-outline" onclick="state.timer.running=false;clearInterval(timerInterval);state.timer.seconds=1500;saveState();renderPage();">Réinitialiser</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function addEmunahMessageAdmin(e) {
+      e.preventDefault();
+      const txt = document.getElementById('adm-emunah-text').value.trim();
+      if (!txt) return;
+      EMOUNAH_MESSAGES.push(txt);
+      state.aube.emunahIndex = EMOUNAH_MESSAGES.length - 1;
+      saveState();
+      renderPage();
+      showToast('Message d’Emouna ajouté à la bibliothèque.');
+    }
+
+    function renderAdministration() {
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 8px;">Administration & Schéma SQL Supabase</h2>
+          <p style="font-size:0.86rem;color:var(--texte-doux);margin:0 0 12px;">
+            Les droits d’administration réels doivent être contrôlés dans PostgreSQL via <code>user_roles</code> et RLS (jamais côté client). Exécutez <code>palais_life_os_schema.sql</code> dans l’éditeur SQL Supabase.
+          </p>
+          <form onsubmit="addEmunahMessageAdmin(event)" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <input id="adm-emunah-text" type="text" placeholder="Ajouter un message d’Emouna..." style="flex:1;min-width:240px;" required />
+            <button type="submit" class="btn btn-primary">Ajouter message</button>
+          </form>
+          <label for="sql-preview-box">Script SQL de référence (à exécuter dans Supabase SQL Editor)</label>
+          <textarea id="sql-preview-box" rows="10" readonly style="font-family:monospace;font-size:0.78rem;">${escapeHtml(document.querySelector('script[type="text/plain"]') ? '' : '-- Voir le fichier palais_life_os_schema.sql joint au projet pour le script complet des tables, index, triggers et politiques RLS.')}</textarea>
+        </section>
+      `;
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.displayName = document.getElementById('set-name').value.trim() || 'Utilisateur';
+      state.bedtimeTarget = document.getElementById('set-bedtime').value || '23:00';
+      state.whatsappPhone = document.getElementById('set-wa-phone').value.trim();
+      state.palaceGateEnabled = document.getElementById('set-gate').checked;
+      state.voiceAutoRead = document.getElementById('set-voice-auto').checked;
+      state.voiceVolume = Number(document.getElementById('set-voice-vol').value || 0.9);
+      state.supabase.url = document.getElementById('sb-url').value.trim();
+      state.supabase.anonKey = document.getElementById('sb-anon').value.trim();
+      state.supabase.status = state.supabase.url && state.supabase.anonKey
+        ? 'Identifiants publics enregistrés (exécution SQL requise dans Supabase)'
+        : 'Non connecté (stockage local actif)';
+      saveState();
+      renderPage();
+      showToast('Paramètres enregistrés.');
+    }
+
+    function renderParametres() {
+      return `
+        <section class="royal-card">
+          <h2 class="font-royal" style="font-size:1.5rem;margin:0 0 12px;">Paramètres, Rappels Externes & Connexion Supabase</h2>
+          <form onsubmit="saveSettings(event)" class="grid-2">
+            <div>
+              <label for="set-name">Nom affiché</label>
+              <input id="set-name" type="text" value="${escapeHtml(state.displayName)}" />
+            </div>
+            <div>
+              <label for="set-bedtime">Heure de coucher souhaitée</label>
+              <input id="set-bedtime" type="time" value="${escapeHtml(state.bedtimeTarget)}" />
+            </div>
+            <div>
+              <label for="set-wa-phone">Numéro WhatsApp pour rappels (avec indicatif, ex. 336...)</label>
+              <input id="set-wa-phone" type="text" placeholder="33612345678" value="${escapeHtml(state.whatsappPhone || '')}" />
+            </div>
+            <div>
+              <label for="set-voice-vol">Volume synthèse vocale (0 à 1)</label>
+              <input id="set-voice-vol" type="number" step="0.1" min="0" max="1" value="${escapeHtml(state.voiceVolume)}" />
+            </div>
+            <div>
+              <label for="sb-url">URL du projet Supabase</label>
+              <input id="sb-url" type="url" placeholder="https://xxxxx.supabase.co" value="${escapeHtml(state.supabase.url)}" />
+            </div>
+            <div>
+              <label for="sb-anon">Clé publique anon Supabase (jamais service_role)</label>
+              <input id="sb-anon" type="password" placeholder="eyJ..." value="${escapeHtml(state.supabase.anonKey)}" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+              <label style="margin:0;display:flex;align-items:center;gap:8px;">
+                <input id="set-gate" type="checkbox" style="width:auto;" ${state.palaceGateEnabled ? 'checked' : ''} />
+                Activer l’animation d’entrée du Palais
+              </label>
+              <label style="margin:0;display:flex;align-items:center;gap:8px;">
+                <input id="set-voice-auto" type="checkbox" style="width:auto;" ${state.voiceAutoRead ? 'checked' : ''} />
+                Lecture vocale automatique pendant AUBE
+              </label>
+            </div>
+            <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Sauvegarder</button>
+              <button type="button" class="btn btn-outline" onclick="reopenPalaceGate()">Revoir l’entrée du Palais</button>
+            </div>
+          </form>
+          <p style="margin-top:12px;font-size:0.84rem;color:var(--texte-doux);">État : <strong>${escapeHtml(state.supabase.status)}</strong></p>
+        </section>
+      `;
+    }
+
+    function updateClock() {
+      const el = document.getElementById('live-clock');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateModeButtons();
+      renderNav();
+      renderPage();
+      initGateState();
+      updateClock();
+      clockInterval = setInterval(updateClock, 1000);
+    });
+  </script>
+</body>
+</html>
