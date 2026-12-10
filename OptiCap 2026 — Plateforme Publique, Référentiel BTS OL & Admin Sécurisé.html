@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>OptiCap 2026 • BTS Opticien-Lunetier & Code</title>
+  
+  <!-- SCRIPT ANTI-FLASH AVANT HYDRATATION (AUTO PAR DÉFAUT : HEURE PARIS + APPAREIL) -->
+  <script>
+    (function() {
+      try {
+        var mode = localStorage.getItem('opticap_theme_mode') || 'auto';
+        var nightStart = localStorage.getItem('opticap_night_start') || '21:00';
+        var nightEnd = localStorage.getItem('opticap_night_end') || '06:00';
+        var resolved = mode;
+        if (mode === 'auto') {
+          var hhmm = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date());
+          var inNight = nightStart > nightEnd ? (hhmm >= nightStart || hhmm < nightEnd) : (hhmm >= nightStart && hhmm < nightEnd);
+          if (inNight) resolved = 'night';
+          else resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        var colors = { light: '#eef2f6', dark: '#070b14', night: '#090603' };
+        var meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', colors[resolved] || '#070b14');
+      } catch (e) {}
+    })();
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #070b14;
+      --bg-glass: rgba(15, 23, 42, 0.72);
+      --bg-glass-bar: rgba(11, 17, 32, 0.80);
+      --bg-elevated: rgba(30, 41, 59, 0.62);
+      --border-specular: rgba(255, 255, 255, 0.10);
+      --gold-hairline: rgba(217, 160, 91, 0.28);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-bg: #4f46e5;
+      --accent-text: #a5b4fc;
+      --accent-soft: rgba(79, 70, 229, 0.16);
+      --ok-text: #34d399;
+      --ok-soft: rgba(16, 185, 129, 0.15);
+      --warn-text: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --glass-blur: blur(18px) saturate(165%);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    html[data-theme="light"] {
+      --bg-app: #eef2f6;
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      --bg-glass-bar: rgba(255, 255, 255, 0.84);
+      --bg-elevated: rgba(241, 245, 249, 0.85);
+      --border-specular: rgba(15, 23, 42, 0.08);
+      --gold-hairline: rgba(180, 115, 45, 0.26);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-bg: #4338ca;
+      --accent-text: #4338ca;
+      --accent-soft: rgba(67, 56, 202, 0.10);
+      --ok-text: #047857;
+      --ok-soft: rgba(4, 120, 87, 0.10);
+      --warn-text: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.10);
+      --glass-blur: blur(18px) saturate(160%);
+      --glass-shadow: 0 6px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    html[data-theme="night"] {
+      --bg-app: #090603;
+      --bg-glass: #120c06;
+      --bg-glass-bar: #100a05;
+      --bg-elevated: #1a1108;
+      --border-specular: #2b1d10;
+      --gold-hairline: rgba(245, 158, 11, 0.24);
+      --text-primary: #fde68a;
+      --text-secondary: #fcd34d;
+      --text-muted: #b48a5a;
+      --accent-bg: #b45309;
+      --accent-text: #fbbf24;
+      --accent-soft: rgba(217, 119, 6, 0.16);
+      --ok-text: #a3e635;
+      --ok-soft: rgba(163, 230, 53, 0.12);
+      --warn-text: #fb923c;
+      --warn-soft: rgba(251, 146, 60, 0.16);
+      --glass-blur: none;
+      --glass-shadow: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      padding-top: var(--sat);
+      padding-bottom: calc(5.25rem + var(--sab));
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-card {
+      background-color: var(--bg-glass);
+      border: 1px solid var(--border-specular);
+      box-shadow: var(--glass-shadow);
+    }
+    @supports (backdrop-filter: blur(12px)) {
+      .glass-card {
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+      }
+    }
+
+    .glass-bar {
+      background-color: var(--bg-glass-bar);
+      border-color: var(--border-specular);
+    }
+    @supports (backdrop-filter: blur(12px)) {
+      .glass-bar {
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+      }
+    }
+
+    .elevated-card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-specular);
+    }
+
+    .gold-accent-border {
+      border-color: var(--gold-hairline);
+    }
+
+    .text-t-primary { color: var(--text-primary); }
+    .text-t-secondary { color: var(--text-secondary); }
+    .text-t-muted { color: var(--text-muted); }
+    .text-t-accent { color: var(--accent-text); }
+    .bg-t-accent { background-color: var(--accent-bg); color: #ffffff; }
+    .bg-t-accent-soft { background-color: var(--accent-soft); color: var(--accent-text); }
+    .border-t-subtle { border-color: var(--border-specular); }
+
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tap-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    .gpu-transition {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .gpu-press:active {
+      transform: scale(0.985);
+    }
+
+    html[data-theme="night"] .hero-slide-visual {
+      filter: brightness(0.45) sepia(0.35);
+    }
+
+    @keyframes breathePulse {
+      0%, 100% { transform: scale(0.94); opacity: 0.7; }
+      40% { transform: scale(1.06); opacity: 1; }
+    }
+    .breathe-active {
+      animation: breathePulse 10s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gpu-transition, .gpu-press:active, .breathe-active {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- HEADER FLOTTANT LIQUID GLASS -->
+  <header class="sticky top-0 z-40 glass-bar border-b px-3 sm:px-5 py-2">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 min-w-0">
+      
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="switchScreen('today')" class="w-9 h-9 rounded-xl bg-t-accent flex items-center justify-center font-bold text-xs shrink-0 shadow-sm gpu-press">
+          OL
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-bold tracking-tight text-t-primary truncate">OptiCap 2026</h1>
+            <span id="version-badge" class="font-mono-tabular text-[10px] px-1.5 py-0.5 rounded bg-t-accent-soft font-semibold shrink-0">v1</span>
+          </div>
+          <p class="text-[11px] text-t-muted truncate">Cap 2027–28 : BTS → Boutique 1 Paris → Famille & Torah</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="elevated-card gold-accent-border px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="Heure actuelle Europe/Paris">
+          <span class="text-[10px] uppercase tracking-wider text-t-muted hidden md:inline">Paris</span>
+          <span id="live-paris-clock" class="font-mono-tabular text-xs sm:text-sm font-bold text-t-primary">02:36:00</span>
+        </div>
+
+        <button onclick="cycleThemeMode()" id="btn-theme-cycle" class="tap-target elevated-card px-2.5 rounded-xl text-xs font-medium text-t-secondary gpu-transition gpu-press flex items-center justify-center gap-1.5" title="Mode d'affichage (Auto / Clair / Sombre / Nuit Ambre)">
+          <span id="theme-icon">🔄</span>
+          <span id="theme-label" class="hidden md:inline">Auto</span>
+        </button>
+
+        <button onclick="toggleAudioPanel()" id="btn-header-audio" class="tap-target elevated-card px-2.5 rounded-xl text-xs font-medium text-t-secondary gpu-transition gpu-press flex items-center justify-center gap-1.5" title="Sons concentration, pause & anti-stress">
+          <span>🎧</span>
+          <span class="hidden sm:inline" id="header-audio-label">Audio</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNIÈRE INSTALLATION SAFARI iOS -->
+  <div id="ios-install-banner" class="hidden max-w-6xl mx-auto px-3 sm:px-5 pt-3">
+    <div class="glass-card gold-accent-border rounded-2xl p-3 flex items-center justify-between gap-3">
+      <div class="text-xs text-t-secondary min-w-0">
+        <span class="font-semibold text-t-accent">Installer sur iPhone :</span> touche <span class="px-1.5 py-0.5 rounded elevated-card">Partager ⍐</span> puis <strong class="text-t-primary">« Sur l'écran d'accueil »</strong>.
+      </div>
+      <button onclick="document.getElementById('ios-install-banner').classList.add('hidden')" class="tap-target text-t-muted text-xs px-2.5 shrink-0">Fermer</button>
+    </div>
+  </div>
+
+  <!-- CONTENEUR PRINCIPAL RESPONSIVE -->
+  <main id="view-app" class="max-w-6xl mx-auto px-3 sm:px-5 pt-3 space-y-4">
+
+    <!-- ÉCRAN / (ACCUEIL ORIENTÉE ACTION) -->
+    <div id="screen-today" class="space-y-3.5 sm:space-y-4">
+
+      <!-- 0. MODULE CAP & VISION (CARROUSEL 4 VISUELS + SIMULATION + 3 RAPPELS) -->
+      <section id="hero-vision-module" class="glass-card gold-accent-border rounded-3xl overflow-hidden gpu-transition">
+        
+        <div id="hero-collapsed-bar" class="hidden px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-t-accent-soft shrink-0">FOCUS ACTIF</span>
+            <span class="text-t-secondary truncate">Cap 2027–28 verrouillé : 1 bloc à la fois • Valeur 0 € sans le diplôme BTS OL.</span>
+          </div>
+          <button onclick="toggleHeroManualExpand()" class="tap-target px-2 text-xs font-semibold text-t-accent underline shrink-0">Déplier</button>
+        </div>
+
+        <div id="hero-expanded-content">
+          <div id="hero-carousel-container"
+               onmouseenter="heroPauseHover(true)"
+               onmouseleave="heroPauseHover(false)"
+               ontouchstart="heroTouchStart(event)"
+               ontouchend="heroTouchEnd(event)"
+               class="relative w-full h-36 sm:h-44 select-none overflow-hidden bg-slate-950">
+            
+            <div id="hero-visual-layer" class="hero-slide-visual absolute inset-0 gpu-transition"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/30"></div>
+
+            <div class="relative z-10 h-full p-3.5 sm:p-5 flex flex-col justify-between min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span id="hero-slide-tag" class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-white/15 text-amber-300 backdrop-blur-sm truncate">
+                  01 / 04 • Voiture de luxe
+                </span>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="prevHeroSlide()" aria-label="Diapositive précédente" class="tap-target rounded-xl bg-black/50 hover:bg-black/75 text-white border border-white/15 flex items-center justify-center text-sm gpu-transition gpu-press">
+                    ‹
+                  </button>
+                  <button onclick="nextHeroSlide()" aria-label="Diapositive suivante" class="tap-target rounded-xl bg-black/50 hover:bg-black/75 text-white border border-white/15 flex items-center justify-center text-sm gpu-transition gpu-press">
+                    ›
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-end justify-between gap-3 min-w-0">
+                <div class="max-w-2xl min-w-0">
+                  <h2 id="hero-slide-title" class="text-sm sm:text-base font-bold text-white leading-snug truncate">
+                    La discipline avant le confort
+                  </h2>
+                  <p id="hero-slide-caption" class="text-xs text-slate-200 mt-0.5 line-clamp-2">
+                    Aucun raccourci : chaque heure validée sans téléphone construit l'autonomie financière future.
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 pb-1 shrink-0" id="hero-dots"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 sm:px-5 border-t border-t-subtle">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="elevated-card rounded-2xl p-3 min-w-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-xs font-bold text-t-primary">An 1</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wide bg-t-accent-soft">Simulation</span>
+                </div>
+                <div class="font-mono-tabular text-xs font-bold text-t-primary truncate">~0 k€ patrimoine net</div>
+                <div class="font-mono-tabular text-[11px] text-t-muted mt-0.5">~1 600 €/mois · ~55 h/sem.</div>
+              </div>
+
+              <div class="elevated-card rounded-2xl p-3 min-w-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-xs font-bold text-t-primary">An 10</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wide bg-t-accent-soft">Simulation</span>
+                </div>
+                <div class="font-mono-tabular text-xs font-bold text-t-primary truncate">~1,56 M€ (7 boutiques)</div>
+                <div class="font-mono-tabular text-[11px] text-t-muted mt-0.5">~8 080 €/mois · ~25 h/sem.</div>
+              </div>
+
+              <div class="elevated-card rounded-2xl p-3 min-w-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-xs font-bold text-t-primary">An 20</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wide bg-t-accent-soft">Simulation</span>
+                </div>
+                <div class="font-mono-tabular text-xs font-bold text-t-primary truncate">~5,02 M€ (réseau + murs)</div>
+                <div class="font-mono-tabular text-[11px] text-t-muted mt-0.5">~12 500 €/mois · ~12 h/sem.</div>
+              </div>
+
+              <div class="elevated-card gold-accent-border rounded-2xl p-3 min-w-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-xs font-bold text-t-accent">Aujourd'hui</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase tracking-wide" style="background: var(--ok-soft); color: var(--ok-text);">Réel</span>
+                </div>
+                <div class="font-mono-tabular text-xs font-bold text-t-primary truncate">33 coefficients BTS OL</div>
+                <div class="font-mono-tabular text-[11px] text-t-secondary mt-0.5">1 bloc à la fois.</div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-t-muted mt-2.5">
+              Projections indicatives hors inflation et aléas ; <strong class="text-t-secondary">valeur 0 € sans le diplôme.</strong>
+            </p>
+          </div>
+
+          <div class="px-3.5 pb-4 sm:px-5 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div class="elevated-card rounded-2xl p-3 min-w-0">
+              <div class="font-bold text-t-primary mb-1">🌙 Sommeil</div>
+              <p class="text-t-secondary leading-relaxed text-[11px]">
+                Couper à 22 h 15 protège le bloc 13 h 30 – 16 h 25 du lendemain ; veiller tard coûte plus qu'il ne rapporte.
+              </p>
+            </div>
+            <div class="elevated-card rounded-2xl p-3 min-w-0">
+              <div class="font-bold text-t-primary mb-1">🕯️ Service de D.ieu</div>
+              <p class="text-t-secondary leading-relaxed text-[11px]">
+                L'effort honnête (hichtadlout), la parole tenue et le respect des horaires de Minha, Arvit et chabbat comptent autant que le résultat.
+              </p>
+            </div>
+            <div class="elevated-card rounded-2xl p-3 min-w-0">
+              <div class="font-bold text-t-primary mb-1">🎓 BTS Opticien-Lunetier</div>
+              <p class="text-t-secondary leading-relaxed text-[11px]">
+                U63 en janvier/mars, écrits en mai (U5 coef. 6, U3 coef. 5), oraux en juin — aucune boutique ne s'ouvre sur un rêve.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- 1. BANDEAU COMPACT ZMANIM PARIS + PROCHAIN ÉVÉNEMENT JUIF -->
+      <section class="glass-card rounded-2xl p-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-lg font-semibold bg-t-accent-soft text-[11px]" id="zmanim-city-badge">Paris (GRA)</span>
+            <span id="hebrew-date-label" class="font-medium text-t-primary">Jeudi • 30 Kislev 5787</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 font-mono-tabular text-[11px] text-t-secondary">
+            <span>Netz <strong class="text-t-primary" id="z-netz">08:32</strong></span>
+            <span>Minha Gedola <strong class="text-t-primary" id="z-minha">13:18</strong></span>
+            <span>Chkia <strong class="text-t-primary" id="z-chkia">16:54</strong></span>
+            <span>Tzeit <strong class="text-t-primary" id="z-tzeit">17:42</strong></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 text-[11px]">
+          <span class="px-2.5 py-1 rounded-lg font-medium font-mono-tabular" style="background: var(--warn-soft); color: var(--warn-text);" id="next-jewish-event">
+            Allumage Ven. 16:36 • Coupure 15:51 (-45m)
+          </span>
+          <span class="text-t-muted italic text-[10px]">Horaires indicatifs — vérifier auprès de sa communauté</span>
+        </div>
+      </section>
+
+      <!-- ALERTE COUPURE VENDREDI SI DÉPASSEMENT -->
+      <div id="friday-cutoff-alert" class="hidden rounded-2xl p-3.5 text-xs font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background: var(--warn-soft); color: var(--warn-text); border: 1px solid currentColor;">
+        <span id="friday-cutoff-alert-text">Alerte Vendredi : un créneau dépasse la coupure avant Chabbat.</span>
+        <button onclick="switchScreen('admin')" class="tap-target px-2 text-left sm:text-right underline font-bold shrink-0">Ajuster dans /admin →</button>
+      </div>
+
+      <!-- 2. GRILLE FLUIDE -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        
+        <!-- COLONNE GAUCHE : MINUTEUR + RÉFÉRENTIEL ACTIF + STUDIO AUDIO + REPRISE + INFOS BTS -->
+        <div class="md:col-span-1 lg:col-span-5 space-y-4 min-w-0">
+          <div class="glass-card gold-accent-border rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="timer-subject-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-t-accent-soft shrink-0">
+                  U5 • Coef 6
+                </span>
+                <button onclick="openSubjectDetail(getCurrentTimerSubjectCode())" class="tap-target px-2 text-[11px] font-semibold text-t-accent underline truncate">
+                  Référentiel →
+                </button>
+              </div>
+              <span id="timer-status-text" class="text-xs text-t-muted truncate">Prêt • En attente</span>
+            </div>
+
+            <h2 id="timer-block-title" class="text-base sm:text-lg font-bold text-t-primary leading-snug">
+              Rattrapage U5 (Analyse de la vision)
+            </h2>
+            <p id="timer-block-hours" class="text-xs text-t-muted mt-0.5 mb-3 font-mono-tabular">
+              Créneau : 13:30 – 16:25 (175 min) • Règle 20m / 45m / 10m
+            </p>
+
+            <div class="elevated-card rounded-2xl p-4 text-center mb-3.5">
+              <div id="timer-display" class="font-mono-tabular text-4xl sm:text-5xl font-bold tracking-tight text-t-primary">
+                01:15:00
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-black/20 mt-3 overflow-hidden">
+                <div id="timer-progress-bar" class="h-full bg-t-accent origin-left gpu-transition" style="transform: scaleX(0);"></div>
+              </div>
+              <div id="timer-timestamps" class="mt-2 text-[11px] font-mono-tabular text-t-muted">
+                Horodatage local prêt
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="startStudySession()" id="btn-start-session" class="tap-target px-4 rounded-2xl bg-t-accent gpu-transition gpu-press font-semibold text-sm">
+                ▶ Démarrer
+              </button>
+              <button onclick="completeStudySession()" id="btn-stop-session" disabled class="tap-target px-4 rounded-2xl elevated-card text-t-muted font-semibold text-sm gpu-transition disabled:opacity-50">
+                ■ Terminer
+              </button>
+            </div>
+
+            <!-- OBJECTIF OFFICIEL DU CRÉNEAU (1 CHAPITRE RÉFÉRENTIEL + 3 CRITÈRES JURY À COCHER) -->
+            <div id="active-syllabus-panel" class="mt-4 pt-3.5 border-t border-t-subtle space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-t-accent-soft">Référentiel Officiel 2026</span>
+                  <h4 id="active-topic-title" class="text-xs font-bold text-t-primary mt-1 leading-snug">
+                    1. Compensation des amétropies sphériques, astigmates et presbytie
+                  </h4>
+                </div>
+                <button onclick="cycleActiveTopicStatus()" id="active-topic-status-btn" class="tap-target px-2.5 rounded-xl text-[11px] font-semibold shrink-0" style="background: var(--warn-soft); color: var(--warn-text);">
+                  À revoir
+                </button>
+              </div>
+              <div class="text-[10px] text-t-muted font-mono-tabular" id="active-topic-ref">
+                Réf. Référentiel BTS OL — Unité U5 (Vérifié le 2026-01-12)
+              </div>
+
+              <div class="elevated-card rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-t-secondary" id="active-criteria-heading">3 Critères Jury à valider avant clôture :</span>
+                  <span class="font-mono-tabular text-[11px] font-bold text-t-accent" id="active-criteria-counter">0/3</span>
+                </div>
+                <div id="active-criteria-checklist" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- STUDIO SONORE -->
+            <div id="audio-studio-card" class="mt-4 pt-3.5 border-t border-t-subtle">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-t-accent truncate">Studio Audio • Focus & Calme</span>
+                  <span id="audio-active-pill" class="hidden px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0" style="background: var(--ok-soft); color: var(--ok-text);">Actif</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] text-t-muted">Vol.</span>
+                  <input type="range" id="audio-volume" min="-36" max="-6" value="-18" oninput="updateAudioVolume(this.value)" class="w-16 accent-indigo-500 cursor-pointer" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                <button onclick="toggleSoundscape('brown')" id="snd-btn-brown" class="tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0">
+                  <div class="font-semibold text-t-primary truncate">🟤 Focus</div>
+                  <div class="text-[10px] text-t-muted truncate">Bruit brun</div>
+                </button>
+                <button onclick="toggleSoundscape('alpha')" id="snd-btn-alpha" class="tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0">
+                  <div class="font-semibold text-t-primary truncate">🧠 Mémoire</div>
+                  <div class="text-[10px] text-t-muted truncate">Ondes Alpha</div>
+                </button>
+                <button onclick="toggleSoundscape('rain')" id="snd-btn-rain" class="tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0">
+                  <div class="font-semibold text-t-primary truncate">🌧️ Pause</div>
+                  <div class="text-[10px] text-t-muted truncate">Pluie douce</div>
+                </button>
+                <button onclick="toggleSoundscape('waves')" id="snd-btn-waves" class="tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0">
+                  <div class="font-semibold text-t-primary truncate">🌊 Détente</div>
+                  <div class="text-[10px] text-t-muted truncate">Vagues mer</div>
+                </button>
+                <button onclick="toggleSoundscape('breath')" id="snd-btn-breath" class="tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0">
+                  <div class="font-semibold text-t-primary truncate">🌬️ Anti-stress</div>
+                  <div class="text-[10px] text-t-muted truncate">Resp. 4s / 6s</div>
+                </button>
+                <button onclick="toggleSoundscape('bowl')" id="snd-btn-bowl" class="tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0">
+                  <div class="font-semibold text-t-primary truncate">🔔 Apaisement</div>
+                  <div class="text-[10px] text-t-muted truncate">Bol harmonique</div>
+                </button>
+              </div>
+
+              <div id="breath-guide-box" class="hidden mt-2.5 elevated-card rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="breath-orb" class="w-9 h-9 rounded-full bg-t-accent-soft border border-current flex items-center justify-center text-xs font-bold shrink-0">
+                    4/6
+                  </div>
+                  <div class="min-w-0">
+                    <div id="breath-phase-text" class="text-xs font-bold text-t-primary truncate">Inspire doucement par le nez (4s)...</div>
+                    <div class="text-[10px] text-t-muted truncate">Cohérence cardiaque • Calme immédiat</div>
+                  </div>
+                </div>
+                <button onclick="stopAllAudio()" class="tap-target px-3 rounded-xl text-xs font-semibold glass-card text-t-muted shrink-0">Stop</button>
+              </div>
+            </div>
+
+            <!-- DERNIÈRE NOTE DE REPRISE (CONSEIL MÉTHODE, DISTINCT DU RÉFÉRENTIEL) -->
+            <div class="mt-4 pt-3.5 border-t border-t-subtle">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-t-accent">Méthode & Note de reprise (21h00)</span>
+                <button onclick="openCoachDrawer()" class="tap-target px-2 text-xs font-semibold text-t-accent underline shrink-0">+ Note / Coach</button>
+              </div>
+              <div class="elevated-card rounded-2xl p-3 text-xs space-y-1.5">
+                <div class="text-t-muted">
+                  <strong class="text-t-secondary">Arrêt :</strong> <span id="last-stop-note">Vergence prismatique et décentrement horizontal sur verres progressifs.</span>
+                </div>
+                <div class="text-t-primary">
+                  <strong class="text-t-accent">Action 10 min (Conseil) :</strong> <span id="last-next-action">Poser les signes algébriques (sens lumière) et refaire l'application numérique sans corrigé.</span>
+                </div>
+              </div>
+
+              <div id="coach-panel" class="hidden mt-3 space-y-2.5">
+                <textarea id="stop-note-input" rows="2" placeholder="Où t'es-tu arrêté exactement ? (ex: Formule de Gullstrand / Bilan fonctionnel...)" class="w-full elevated-card rounded-2xl p-3 text-xs text-t-primary focus:outline-none"></textarea>
+                <button onclick="triggerResumeCoach()" class="tap-target w-full px-3 rounded-2xl bg-t-accent text-xs font-semibold gpu-transition gpu-press">
+                  Générer action 10 min + 2 questions
+                </button>
+                <div id="coach-output" class="hidden text-xs space-y-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARTE « INFOS BTS » -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-t-primary">Infos BTS OL 2026 • Jalons</h3>
+                <p class="text-[11px] text-t-muted truncate">Priorité aux dates inscrites sur ta convocation</p>
+              </div>
+              <span class="text-[10px] font-mono-tabular text-t-muted shrink-0">Vérif. mensuelle</span>
+            </div>
+            <div id="bts-milestones-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- COLONNE DROITE -->
+        <div class="md:col-span-1 lg:col-span-7 space-y-4 min-w-0">
+          <div class="glass-card rounded-3xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+              <div class="min-w-0">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-t-accent">Programme Europe/Paris • Hors Chabbat</span>
+                <h3 id="current-day-title" class="text-base font-bold text-t-primary truncate">Jeudi — Alternance U5 / U3</h3>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <select id="phase-select" onchange="changePhase(this.value)" class="tap-target elevated-card text-t-primary text-xs rounded-xl px-2.5 focus:outline-none">
+                  <option value="janvier_rapport">Janv. (U63)</option>
+                  <option value="mars_oral_u63">Mars (Oral U63)</option>
+                  <option value="mai_ecrits" selected>Mai (Écrits c.21)</option>
+                  <option value="juin_oraux">Juin (U61/62/U2)</option>
+                </select>
+                <button onclick="toggleU5U3()" class="tap-target elevated-card text-xs px-3 rounded-xl text-t-secondary font-medium gpu-transition gpu-press">
+                  Jeu: <strong class="text-t-accent" id="u5u3-label">U5</strong>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 mb-3" id="day-pills"></div>
+            <div id="today-blocks-list" class="space-y-2 gpu-transition"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="glass-card rounded-3xl p-4 min-w-0">
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-t-muted mb-2.5">Protocole Bloc (75 min)</h4>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between items-center p-2.5 rounded-xl elevated-card">
+                  <span>1. Notion & schémas</span><strong class="font-mono-tabular text-t-accent">20 min</strong>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-xl elevated-card">
+                  <span>2. Exos <strong>sans corrigé</strong></span><strong class="font-mono-tabular" style="color: var(--warn-text);">45 min</strong>
+                </div>
+                <div class="flex justify-between items-center p-2.5 rounded-xl elevated-card">
+                  <span>3. Fiche d'erreurs</span><strong class="font-mono-tabular" style="color: var(--ok-text);">10 min</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 min-w-0">
+              <div class="flex justify-between items-center mb-2.5">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-t-muted">Coefficients & Référentiel</h4>
+                <span class="font-mono-tabular text-xs font-bold text-t-accent">Total : 33</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[11px]" id="coefs-grid"></div>
+              <p class="text-[10px] text-t-muted mt-2">Touche une unité (ex. U5, U63, U61) pour ouvrir son programme officiel et ses critères jury.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ÉCRAN /subjects/[code] (PROGRAMME OFFICIEL & CRITÈRES D'ÉVALUATION PAR ÉPREUVE) -->
+    <div id="screen-subject" class="hidden space-y-4">
+      <div class="glass-card gold-accent-border rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchScreen('today')" class="tap-target px-3 rounded-xl elevated-card text-xs font-semibold text-t-secondary">← Retour</button>
+            <span id="subj-detail-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-t-accent-soft">U5 • Coef 6 • Mai</span>
+          </div>
+          <h2 id="subj-detail-title" class="text-lg font-bold text-t-primary mt-2">U5 — Analyse de la vision</h2>
+          <p id="subj-detail-source" class="text-[11px] text-t-muted font-mono-tabular mt-0.5">
+            Source : Référentiel national BTS Opticien-Lunetier (Éduscol / RNCP) • Vérifié le 2026-01-12
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 shrink-0" id="subj-switcher-pills"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- COLONNE GAUCHE : CHAPITRES DU RÉFÉRENTIEL (syllabus_topics) -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-t-accent-soft">Programme Officiel</span>
+              <h3 class="text-sm font-bold text-t-primary mt-1">Chapitres & Savoirs associés (syllabus_topics)</h3>
+            </div>
+            <span id="subj-progress-summary" class="font-mono-tabular text-xs font-bold text-t-accent">0/3 acquis</span>
+          </div>
+          <div id="subj-topics-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- COLONNE DROITE : CRITÈRES DU JURY / PREUVES CONCRÈTES (exam_criteria) -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background: var(--ok-soft); color: var(--ok-text);">Grille Jury Officielle</span>
+            <h3 id="subj-criteria-title" class="text-sm font-bold text-t-primary mt-1">Critères d'évaluation & Preuves attendues</h3>
+            <p class="text-[11px] text-t-muted mt-0.5">Distinction stricte entre les exigences du référentiel et tes notes personnelles.</p>
+          </div>
+          <div id="subj-criteria-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN /week -->
+    <div id="screen-week" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-t-primary">Semaine Active (v<span id="week-version-num" class="font-mono-tabular">1</span> • Hors Chabbat)</h2>
+          <p class="text-xs text-t-muted">Chaque créneau indique son chapitre officiel prioritaire. Export .ics actif.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="exportICS('week')" class="tap-target px-4 rounded-2xl bg-t-accent text-xs font-semibold gpu-transition gpu-press">
+            Télécharger .ics
+          </button>
+          <a id="gcal-link" href="#" target="_blank" rel="noopener noreferrer" class="tap-target px-4 rounded-2xl elevated-card text-t-primary text-xs font-medium flex items-center">
+            Google Agenda ↗
+          </a>
+        </div>
+      </div>
+      <div id="week-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </div>
+
+    <!-- ÉCRAN /code -->
+    <div id="screen-code" class="hidden max-w-2xl mx-auto space-y-4">
+      <div class="glass-card rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider font-mono-tabular" style="color: var(--ok-text);">17:15–18:00 (Dim. 17:45)</span>
+            <h2 class="text-lg font-bold text-t-primary truncate">Code de la route • Objectif ≥ 35/40</h2>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-[11px] text-t-muted block">Moyenne</span>
+            <span id="code-avg" class="font-mono-tabular text-xl font-bold" style="color: var(--ok-text);">36.7 / 40</span>
+          </div>
+        </div>
+
+        <form onsubmit="addCodeAttempt(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 elevated-card p-3.5 rounded-2xl mb-4">
+          <div>
+            <label class="block text-[11px] text-t-muted mb-1">Score (/40)</label>
+            <input type="number" id="code-score" min="0" max="40" value="36" required class="tap-target w-full glass-card rounded-xl px-3 text-sm font-mono-tabular text-t-primary" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] text-t-muted mb-1">Thèmes faibles (stocké en local)</label>
+            <div class="flex gap-2">
+              <input type="text" id="code-themes" placeholder="Priorités, Distances, Tunnel..." class="tap-target w-full glass-card rounded-xl px-3 text-xs text-t-primary min-w-0" />
+              <button type="submit" class="tap-target px-4 rounded-xl bg-t-accent text-xs font-semibold shrink-0 gpu-transition gpu-press">Ajouter</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="code-history" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN /watch (CADRAN CIRCULAIRE SAMSUNG GALAXY WATCH 4 CLASSIC) -->
+    <div id="screen-watch" class="hidden flex flex-col items-center justify-center py-4">
+      <p class="text-xs text-t-muted mb-3 text-center max-w-xs">
+        Vue circulaire <code class="text-t-accent">/watch</code> optimisée pour <strong>Galaxy Watch 4 Classic</strong> (fond noir OLED + anneau de progression).
+      </p>
+
+      <div class="relative w-[332px] h-[332px] rounded-full bg-black border-[6px] border-slate-800 shadow-2xl flex items-center justify-center select-none">
+        <svg viewBox="0 0 320 320" class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none">
+          <circle cx="160" cy="160" r="150" fill="none" stroke="#1e293b" stroke-width="6" />
+          <circle id="watch-ring-progress" cx="160" cy="160" r="150" fill="none" stroke="#6366f1" stroke-width="6"
+                  stroke-linecap="round" stroke-dasharray="942.48" stroke-dashoffset="942.48"
+                  class="gpu-transition" />
+        </svg>
+
+        <div class="relative z-10 w-[240px] h-[256px] flex flex-col items-center justify-between py-3 text-center">
+          <div class="flex flex-col items-center gap-1">
+            <span id="watch-clock" class="font-mono-tabular text-xs font-semibold text-slate-400">02:36</span>
+            <span id="watch-subject" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              U5 • C.6
+            </span>
+          </div>
+
+          <div class="my-auto px-1">
+            <div id="watch-title" class="text-xs font-medium text-slate-200 line-clamp-2 leading-tight mb-1">
+              Rattrapage U5
+            </div>
+            <div id="watch-timer" class="font-mono-tabular text-[40px] leading-none font-bold text-white tracking-tight">
+              01:15:00
+            </div>
+          </div>
+
+          <button onclick="toggleWatchSession()" id="watch-action-btn"
+                  class="min-h-[48px] px-7 rounded-full bg-indigo-600 active:scale-95 text-white font-bold text-xs tracking-wider uppercase shadow-lg gpu-transition">
+            DÉMARRER
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN /admin (AUTHENTIFICATION + GESTION PROGRAMME & RÉFÉRENTIEL OFFICIEL) -->
+    <div id="screen-admin" class="hidden space-y-4">
+      
+      <!-- 1. ÉCRAN DE CONNEXION (/admin/login) -->
+      <div id="admin-login-gate" class="max-w-md mx-auto glass-card gold-accent-border rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-11 h-11 rounded-2xl bg-t-accent-soft flex items-center justify-center mx-auto text-lg">🔐</div>
+          <h2 class="text-base font-bold text-t-primary">Espace Administration</h2>
+          <p class="text-xs text-t-muted">Connexion sécurisée réservée aux administrateurs autorisés.</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-t-secondary mb-1">Adresse e-mail administrateur</label>
+            <input type="email" id="admin-email-input" required autocomplete="email" placeholder="admin@exemple.fr" class="tap-target w-full elevated-card rounded-xl px-3.5 text-sm text-t-primary focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-t-secondary mb-1">Mot de passe</label>
+            <input type="password" id="admin-password-input" required autocomplete="current-password" placeholder="••••••••••••" class="tap-target w-full elevated-card rounded-xl px-3.5 text-sm text-t-primary focus:outline-none" />
+          </div>
+          <div id="admin-login-error" class="hidden p-3 rounded-xl text-xs font-medium" style="background: var(--warn-soft); color: var(--warn-text);"></div>
+          <button type="submit" id="admin-login-btn" class="tap-target w-full rounded-2xl bg-t-accent font-semibold text-sm gpu-transition gpu-press">
+            Se connecter
+          </button>
+        </form>
+      </div>
+
+      <!-- 2. TABLEAU DE BORD ADMIN -->
+      <div id="admin-dashboard" class="hidden space-y-4">
+        <div class="glass-card gold-accent-border rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider" style="background: var(--ok-soft); color: var(--ok-text);">Session Admin Vérifiée</span>
+              <span class="text-xs font-mono-tabular text-t-muted">Version programme : <strong class="text-t-primary" id="admin-version">1</strong></span>
+            </div>
+            <h2 class="text-base font-bold text-t-primary mt-1">Administration du Programme, Référentiel BTS OL & Zmanim</h2>
+            <p class="text-xs text-t-muted" id="admin-user-email">Connecté</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button onclick="resetScheduleToSeed()" class="tap-target px-3 rounded-xl text-xs font-semibold" style="background: var(--warn-soft); color: var(--warn-text);">
+              Réinitialiser Seed
+            </button>
+            <button onclick="handleAdminLogout()" class="tap-target px-3 rounded-xl elevated-card text-xs font-medium text-t-secondary">
+              Déconnexion
+            </button>
+          </div>
+        </div>
+
+        <!-- ONGLETS INTERNES ADMIN (EMPLOI DU TEMPS vs RÉFÉRENTIEL & CRITÈRES) -->
+        <div class="flex gap-2">
+          <button onclick="switchAdminSubtab('schedule')" id="adm-tab-schedule" class="tap-target px-4 rounded-2xl bg-t-accent text-xs font-semibold">
+            📅 Emploi du temps & Zmanim
+          </button>
+          <button onclick="switchAdminSubtab('referentiel')" id="adm-tab-referentiel" class="tap-target px-4 rounded-2xl elevated-card text-t-secondary text-xs font-semibold">
+            📚 Référentiel BTS OL & Import Brouillon
+          </button>
+        </div>
+
+        <!-- SOUS-ONGLET 1 : EMPLOI DU TEMPS & ZMANIM -->
+        <div id="admin-sub-schedule" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-t-primary">Blocs Horaires (CRUD + Activation)</h3>
+              <select id="admin-day-filter" onchange="renderAdminBlocks()" class="tap-target elevated-card text-xs rounded-xl px-3 text-t-primary">
+                <option value="6">Samedi soir</option>
+                <option value="0">Dimanche</option>
+                <option value="1">Lundi</option>
+                <option value="2">Mardi</option>
+                <option value="3">Mercredi</option>
+                <option value="4" selected>Jeudi</option>
+                <option value="5">Vendredi (Coupure Chabbat)</option>
+              </select>
+            </div>
+
+            <form onsubmit="adminAddBlock(event)" class="elevated-card p-3 rounded-2xl grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+              <input type="time" id="adm-start" value="18:00" required class="tap-target glass-card rounded-xl px-2.5 font-mono-tabular text-t-primary" />
+              <input type="time" id="adm-end" value="18:25" required class="tap-target glass-card rounded-xl px-2.5 font-mono-tabular text-t-primary" />
+              <input type="text" id="adm-title" placeholder="Intitulé du bloc..." required class="tap-target col-span-2 glass-card rounded-xl px-3 text-t-primary" />
+              <select id="adm-code" class="tap-target glass-card rounded-xl px-2.5 text-t-primary">
+                <option value="U5">U5</option><option value="U3">U3</option><option value="U42">U42</option>
+                <option value="U43">U43</option><option value="U41">U41</option><option value="U1">U1</option>
+                <option value="U63">U63</option><option value="U61">U61</option><option value="U62">U62</option>
+                <option value="U2">U2</option><option value="CODE">CODE</option>
+              </select>
+              <button type="submit" class="tap-target bg-t-accent rounded-xl font-semibold px-3 gpu-transition gpu-press">+ Ajouter</button>
+            </form>
+
+            <div id="admin-validation-msg" class="hidden p-3 rounded-2xl text-xs font-medium" style="background: var(--warn-soft); color: var(--warn-text);"></div>
+            <div id="admin-blocks-list" class="space-y-2"></div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4 min-w-0">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-bold text-t-primary">Paramètres Chabbat, Zmanim & Mode Nuit</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] text-t-muted mb-1">Coupure Vendredi fixe</label>
+                  <input type="time" id="adm-friday-cutoff" value="15:30" onchange="updateAdminSettings()" class="tap-target w-full elevated-card rounded-xl px-3 font-mono-tabular text-t-primary" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-t-muted mb-1">Marge avant allumage (min)</label>
+                  <input type="number" id="adm-shabbat-buffer" value="45" min="18" max="120" onchange="updateAdminSettings()" class="tap-target w-full elevated-card rounded-xl px-3 font-mono-tabular text-t-primary" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-t-muted mb-1">Méthode Zmanim</label>
+                  <select id="adm-zmanim-method" onchange="updateAdminSettings()" class="tap-target w-full elevated-card rounded-xl px-3 text-t-primary">
+                    <option value="GRA">GRA (Vilna Gaon)</option>
+                    <option value="MGA">Magen Avraham (72 min)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-t-muted mb-1">Plage Mode Nuit Ambre</label>
+                  <div class="flex gap-1.5">
+                    <input type="time" id="adm-night-start" value="21:00" onchange="updateAdminSettings()" class="tap-target w-1/2 elevated-card rounded-xl px-2 font-mono-tabular text-t-primary" />
+                    <input type="time" id="adm-night-end" value="06:00" onchange="updateAdminSettings()" class="tap-target w-1/2 elevated-card rounded-xl px-2 font-mono-tabular text-t-primary" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+              <h3 class="text-sm font-bold text-t-primary">Jalons BTS (Convocation / Vérification)</h3>
+              <div id="admin-bts-list" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-t-muted mb-2">Journal d'audit</h3>
+              <div id="admin-audit-logs" class="space-y-1.5 max-h-48 overflow-y-auto font-mono-tabular text-[11px] text-t-secondary">
+                <div class="p-2.5 rounded-xl elevated-card text-t-muted">Aucune mutation enregistrée durant cette session.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOUS-ONGLET 2 : RÉFÉRENTIEL BTS OL + IMPORT BROUILLON VALIDÉ -->
+        <div id="admin-sub-referentiel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          
+          <!-- GAUCHE : IMPORT ASSISTÉ PAR EXTRAIT OFFICIEL (BROUILLON UNIQUEMENT, JAMAIS D'ÉCRITURE DIRECTE) -->
+          <div class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 space-y-3 min-w-0">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-t-accent-soft">Import Assisté (Brouillon)</span>
+              <h3 class="text-sm font-bold text-t-primary mt-1">Parser un extrait du PDF officiel (1 épreuve à la fois)</h3>
+              <p class="text-[11px] text-t-muted mt-0.5">
+                L'outil génère un brouillon structuré avec citation source. Rien n'est écrit en base tant que tu ne cliques pas sur « Publier ».
+              </p>
+            </div>
+
+            <form onsubmit="parseReferentielDraft(event)" class="space-y-2.5 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-t-muted mb-1">Épreuve cible</label>
+                  <select id="ref-parse-subject" class="tap-target w-full elevated-card rounded-xl px-3 text-t-primary">
+                    <option value="U5">U5 — Analyse de la vision</option>
+                    <option value="U3">U3 — Gestion / Droit / Compta</option>
+                    <option value="U61">U61 — Examen de vue</option>
+                    <option value="U62">U62 — Atelier & Adaptation</option>
+                    <option value="U42">U42 — OGP</option>
+                    <option value="U43">U43 — ETSO</option>
+                    <option value="U63">U63 — Rapport d'activité</option>
+                    <option value="U41">U41 — Mathématiques</option>
+                    <option value="U1">U1 — Culture générale</option>
+                    <option value="U2">U2 — Langue vivante</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-t-muted mb-1">Référence officielle</label>
+                  <input type="text" id="ref-parse-official-ref" value="Référentiel BTS OL — Annexe I" class="tap-target w-full elevated-card rounded-xl px-3 text-t-primary" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] text-t-muted mb-1">Extrait collé depuis le PDF officiel (max 4 000 car.)</label>
+                <textarea id="ref-parse-raw-text" rows="4" required placeholder="Colle ici le paragraphe officiel de l'épreuve (ex: Savoirs associés S3.2, compétences évaluées, critères de notation...)" class="w-full elevated-card rounded-2xl p-3 text-xs text-t-primary focus:outline-none"></textarea>
+              </div>
+
+              <button type="submit" class="tap-target w-full rounded-2xl bg-t-accent font-semibold text-xs gpu-transition gpu-press">
+                Extraire un brouillon structuré (relire avant publication)
+              </button>
+            </form>
+
+            <!-- ZONE DE RELECTURE & CORRECTION DU BROUILLON AVANT PUBLICATION -->
+            <div id="ref-draft-review-box" class="hidden pt-3 border-t border-t-subtle space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-t-accent">Brouillon extrait — Relecture obligatoire :</span>
+                <button onclick="document.getElementById('ref-draft-review-box').classList.add('hidden')" class="text-[11px] text-t-muted underline">Annuler</button>
+              </div>
+              <div id="ref-draft-items" class="space-y-2"></div>
+              <button onclick="publishReferentielDraft()" class="tap-target w-full rounded-2xl font-semibold text-xs text-white bg-emerald-600 gpu-transition gpu-press">
+                ✓ Valider et publier dans le référentiel
+              </button>
+            </div>
+          </div>
+
+          <!-- DROITE : SOURCES OFFICIELLES (VEILLE MENSUELLE SHA-256) + LISTE PUBLIÉE -->
+          <div class="lg:col-span-6 space-y-4 min-w-0">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-t-primary">Sources officielles (Veille mensuelle)</h3>
+                  <p class="text-[11px] text-t-muted">Si une empreinte change, le statut passe à « À relire » sans jamais écraser tes données.</p>
+                </div>
+              </div>
+              <div id="admin-ref-sources-list" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-t-primary">Chapitres & Critères publiés</h3>
+                <select id="admin-ref-filter-code" onchange="renderAdminReferentielPublished()" class="tap-target elevated-card text-xs rounded-xl px-2.5 text-t-primary">
+                  <option value="U5">U5</option><option value="U3">U3</option><option value="U63">U63</option>
+                  <option value="U61">U61</option><option value="U62">U62</option><option value="U42">U42</option>
+                  <option value="U43">U43</option><option value="U41">U41</option><option value="U1">U1</option><option value="U2">U2</option>
+                </select>
+              </div>
+              <div id="admin-ref-published-list" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BARRE DE NAVIGATION BASSE LIQUID GLASS -->
+  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t px-2 pt-1.5" style="padding-bottom: max(0.5rem, var(--sab));">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchScreen('today')" id="nav-today" class="tap-target flex flex-col items-center justify-center rounded-2xl bg-t-accent-soft gpu-transition">
+        <span class="text-sm leading-none mb-1">⏱</span>
+        <span class="text-[10px] font-semibold">Accueil</span>
+      </button>
+      <button onclick="switchScreen('week')" id="nav-week" class="tap-target flex flex-col items-center justify-center rounded-2xl text-t-muted gpu-transition">
+        <span class="text-sm leading-none mb-1">📅</span>
+        <span class="text-[10px] font-medium">Semaine</span>
+      </button>
+      <button onclick="switchScreen('code')" id="nav-code" class="tap-target flex flex-col items-center justify-center rounded-2xl text-t-muted gpu-transition">
+        <span class="text-sm leading-none mb-1">🚗</span>
+        <span class="text-[10px] font-medium">Code /40</span>
+      </button>
+      <button onclick="switchScreen('watch')" id="nav-watch" class="tap-target flex flex-col items-center justify-center rounded-2xl text-t-muted gpu-transition">
+        <span class="text-sm leading-none mb-1">⌚</span>
+        <span class="text-[10px] font-medium">Montre</span>
+      </button>
+      <button onclick="switchScreen('admin')" id="nav-admin" class="tap-target flex flex-col items-center justify-center rounded-2xl text-t-muted gpu-transition">
+        <span class="text-sm leading-none mb-1">⚙️</span>
+        <span class="text-[10px] font-medium">Admin</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const PUBLIC_SUPABASE_URL = 'https://kdoqvhfkxrbbaqebhogc.supabase.co';
+    const PUBLIC_SUPABASE_ANON_KEY = 'sb_publishable_ViflYfWToB9tWR0STFkugw_v2yQRUdS';
+
+    const SUBJECTS = [
+      { code: 'U5',  label: 'Analyse de la vision', coef: 6, window: 'Mai' },
+      { code: 'U3',  label: 'Gestion / Droit / Compta', coef: 5, window: 'Mai' },
+      { code: 'U61', label: 'Examen de vue & Mesures', coef: 4, window: 'Juin' },
+      { code: 'U62', label: 'Atelier & Adaptation', coef: 4, window: 'Juin' },
+      { code: 'U42', label: 'OGP', coef: 3, window: 'Mai' },
+      { code: 'U43', label: 'ETSO', coef: 3, window: 'Mai' },
+      { code: 'U63', label: 'Rapport d\'activité', coef: 2, window: 'Janv/Mars' },
+      { code: 'U41', label: 'Mathématiques', coef: 2, window: 'Mai' },
+      { code: 'U1',  label: 'Culture générale', coef: 2, window: 'Mai' },
+      { code: 'U2',  label: 'Langue vivante', coef: 2, window: 'Juin' },
+    ];
+
+    const INITIAL_SYLLABUS_TOPICS = [
+      { id: 't-u5-1', code: 'U5', domain: 'Optométrie & Réfraction', title: 'Compensation des amétropies sphériques, astigmates et presbytie', ref: 'Référentiel BTS OL — Unité U5 (Savoirs S2)', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u5-2', code: 'U5', domain: 'Vision binoculaire', title: 'Phories, vergences, disparité de fixation et prescription prismatique', ref: 'Référentiel BTS OL — Unité U5 (Savoirs S3)', checkedDate: '2026-01-12', priority: 2 },
+      { id: 't-u5-3', code: 'U5', domain: 'Contactologie & Basse vision', title: 'Adaptation lentilles souples/rigides et calcul du grossissement basse vision', ref: 'Référentiel BTS OL — Unité U5 (Savoirs S4)', checkedDate: '2026-01-12', priority: 3 },
+      { id: 't-u3-1', code: 'U3', domain: 'Gestion & Comptabilité', title: 'Soldes intermédiaires de gestion (SIG), seuil de rentabilité et BFR magasin', ref: 'Référentiel BTS OL — Unité U3 (Savoirs S5.1)', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u3-2', code: 'U3', domain: 'Droit & Réglementation', title: 'Statut professionnel de l\'opticien, délivrance sur ordonnance et 100 % Santé', ref: 'Référentiel BTS OL — Unité U3 (CSP Art. L4362)', checkedDate: '2026-01-12', priority: 2 },
+      { id: 't-u63-1', code: 'U63', domain: 'Milieu professionnel', title: 'Analyse du point de vente, zone de chalandise et étude d\'une situation vécue', ref: 'Référentiel BTS OL — Unité U63 (Annexe II)', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u61-1', code: 'U61', domain: 'Examen de vue', title: 'Protocole réfractif complet : anamnèse, kératométrie, réfraction subjective & équilibre binoculaire', ref: 'Référentiel BTS OL — Unité U61', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u62-1', code: 'U62', domain: 'Atelier & Adaptation', title: 'Prise de mesures morphologiques, centrage, taillage-montage et contrôle normatif NF EN ISO 21987', ref: 'Référentiel BTS OL — Unité U62', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u42-1', code: 'U42', domain: 'Optique géométrique & physique', title: 'Systèmes centrés épais, dioptres sphériques, aberrations et interférences', ref: 'Référentiel BTS OL — Unité U42', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u43-1', code: 'U43', domain: 'Étude technique des systèmes', title: 'Cotation fonctionnelle, lecture de plan d\'ensemble et mécanique des montures', ref: 'Référentiel BTS OL — Unité U43', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u41-1', code: 'U41', domain: 'Mathématiques appliquées', title: 'Calcul intégral, équations différentielles et lois de probabilité', ref: 'Référentiel BTS OL — Unité U41', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u1-1', code: 'U1', domain: 'Culture générale & expression', title: 'Synthèse de documents et écriture personnelle argumentée', ref: 'Référentiel BTS OL — Unité U1', checkedDate: '2026-01-12', priority: 1 },
+      { id: 't-u2-1', code: 'U2', domain: 'Langue vivante étrangère', title: 'Compréhension orale et expression en contexte professionnel optique', ref: 'Référentiel BTS OL — Unité U2', checkedDate: '2026-01-12', priority: 1 },
+    ];
+
+    const INITIAL_EXAM_CRITERIA = [
+      { id: 'cr-u5-1', code: 'U5', title: 'Justesse des conventions de signe et unités SI', evidence: 'Schéma optique orienté + formules littérales posées avant tout calcul numérique.', ref: 'Grille Jury U5' },
+      { id: 'cr-u5-2', code: 'U5', title: 'Cohérence clinique de l\'ordonnance proposée', evidence: 'Vérification de l\'équilibre binoculaire, de l\'addition selon l\'âge et de la distance verre-œil.', ref: 'Grille Jury U5' },
+      { id: 'cr-u5-3', code: 'U5', title: 'Justification physiologique de l\'équipement', evidence: 'Argumentation précise du choix géométrique/matériau face à la plainte visuelle.', ref: 'Grille Jury U5' },
+      { id: 'cr-u3-1', code: 'U3', title: 'Exactitude des ratios financiers et fiscaux', evidence: 'Détail des calculs de marge commerciale, taux de marque, TVA et seuil de rentabilité.', ref: 'Grille Jury U3' },
+      { id: 'cr-u3-2', code: 'U3', title: 'Conformité juridique de l\'acte de délivrance', evidence: 'Vérification de la validité de l\'ordonnance et des règles de renouvellement/adaptation.', ref: 'Grille Jury U3' },
+      { id: 'cr-u3-3', code: 'U3', title: 'Pertinence des décisions commerciales', evidence: 'Recommandation chiffrée et réaliste adaptée au positionnement du magasin.', ref: 'Grille Jury U3' },
+      { id: 'cr-u63-1', code: 'U63', title: 'Preuve 1 : Mesures & diagnostic terrain chiffré', evidence: 'Données réelles du point de vente (CA, panier moyen, flux, concurrence) sourcées sans généralités.', ref: 'Grille Jury U63' },
+      { id: 'cr-u63-2', code: 'U63', title: 'Preuve 2 : Justification technique du choix d\'équipement', evidence: 'Preuve de l\'adéquation amétropie / monture / centrage sur les cas clients présentés.', ref: 'Grille Jury U63' },
+      { id: 'cr-u63-3', code: 'U63', title: 'Preuve 3 : Contrôle qualité & chiffrage devis/tiers-payant', evidence: 'Preuve du contrôle frontofocomètre + décomposition RO / RC / reste à charge.', ref: 'Grille Jury U63' },
+      { id: 'cr-u61-1', code: 'U61', title: 'Preuve 1 : Mesures préliminaires & sécurité', evidence: 'Mesure des écarts pupillaires, acuité brute et contrôle de l\'équipement actuel consignés.', ref: 'Grille Jury U61' },
+      { id: 'cr-u61-2', code: 'U61', title: 'Preuve 2 : Conduite méthodique de la réfraction', evidence: 'Brouillard, recherche d\'axe/puissance cylindre, test rouge-vert et équilibre bi-oculaire justifiés.', ref: 'Grille Jury U61' },
+      { id: 'cr-u61-3', code: 'U61', title: 'Preuve 3 : Communication patient & synthèse écrite', evidence: 'Explication claire du résultat au sujet et rédaction d\'une fiche de synthèse exploitable.', ref: 'Grille Jury U61' },
+      { id: 'cr-u62-1', code: 'U62', title: 'Preuve 1 : Prise de mesures morphologiques précises', evidence: 'Écarts demi-pupillaires, hauteurs de montage, angle pantoscopique et galbe relevés.', ref: 'Grille Jury U62' },
+      { id: 'cr-u62-2', code: 'U62', title: 'Preuve 2 : Réalisation & contrôle normatif', evidence: 'Contrôle des puissances, axes, centrage et rhabillage conformes aux tolérances ISO.', ref: 'Grille Jury U62' },
+      { id: 'cr-u62-3', code: 'U62', title: 'Preuve 3 : Chiffrage & conseil personnalisé', evidence: 'Justification de l\'indice de réfraction, des traitements et du devis normalisé.', ref: 'Grille Jury U62' },
+    ];
+
+    const DAYS_META = [
+      { dow: 6, short: 'Sam', name: 'Samedi soir (Après Havdala)' },
+      { dow: 0, short: 'Dim', name: 'Dimanche' },
+      { dow: 1, short: 'Lun', name: 'Lundi' },
+      { dow: 2, short: 'Mar', name: 'Mardi' },
+      { dow: 3, short: 'Mer', name: 'Mercredi' },
+      { dow: 4, short: 'Jeu', name: 'Jeudi' },
+      { dow: 5, short: 'Ven', name: 'Vendredi (Coupure Chabbat)' },
+    ];
+
+    const INITIAL_SEED_BLOCKS = [
+      { id: 's1', dow: 6, start: '21:00', end: '22:15', title: 'U41 Maths (20m notion / 45m exos / 10m erreurs)', code: 'U41', type: 'study', active: true },
+      { id: 'd1', dow: 0, start: '13:30', end: '16:25', title: 'U63 Rapport d\'activité', code: 'U63', type: 'study', active: true },
+      { id: 'd2', dow: 0, start: '16:30', end: '17:00', title: 'Minha', code: null, type: 'prayer', active: true },
+      { id: 'd3', dow: 0, start: '17:00', end: '17:45', title: 'Arvit', code: null, type: 'prayer', active: true },
+      { id: 'd4', dow: 0, start: '17:45', end: '18:30', title: 'Code de la route', code: 'CODE', type: 'code', active: true },
+      { id: 'd5', dow: 0, start: '18:30', end: '21:00', title: 'Dîner & Pause', code: null, type: 'break', active: true },
+      { id: 'd6', dow: 0, start: '21:00', end: '22:15', title: 'U1 Culture générale', code: 'U1', type: 'study', active: true },
+      { id: 'l1', dow: 1, start: '13:30', end: '16:25', title: 'U3 Gestion / Droit / Compta', code: 'U3', type: 'study', active: true },
+      { id: 'l2', dow: 1, start: '16:30', end: '17:00', title: 'Minha', code: null, type: 'prayer', active: true },
+      { id: 'l3', dow: 1, start: '17:15', end: '18:00', title: 'Code de la route', code: 'CODE', type: 'code', active: true },
+      { id: 'l4', dow: 1, start: '18:25', end: '20:30', title: 'Arvit + Dîner', code: null, type: 'prayer', active: true },
+      { id: 'l5', dow: 1, start: '21:00', end: '22:15', title: 'U63 Rapport', code: 'U63', type: 'study', active: true },
+      { id: 'm1', dow: 2, start: '13:30', end: '16:25', title: 'U5 Analyse de la vision', code: 'U5', type: 'study', active: true },
+      { id: 'm2', dow: 2, start: '16:30', end: '17:00', title: 'Minha', code: null, type: 'prayer', active: true },
+      { id: 'm3', dow: 2, start: '17:15', end: '18:00', title: 'Code de la route', code: 'CODE', type: 'code', active: true },
+      { id: 'm4', dow: 2, start: '18:25', end: '20:30', title: 'Arvit + Dîner', code: null, type: 'prayer', active: true },
+      { id: 'm5', dow: 2, start: '21:00', end: '22:15', title: 'Fiches erreurs U5 + formules', code: 'U5', type: 'review', active: true },
+      { id: 'me1', dow: 3, start: '13:30', end: '14:55', title: 'U42 OGP (1h25)', code: 'U42', type: 'study', active: true },
+      { id: 'me2', dow: 3, start: '14:55', end: '15:05', title: 'Pause 10 min', code: null, type: 'break', active: true },
+      { id: 'me3', dow: 3, start: '15:05', end: '16:25', title: 'U43 ETSO (1h20)', code: 'U43', type: 'study', active: true },
+      { id: 'me4', dow: 3, start: '16:30', end: '17:00', title: 'Minha', code: null, type: 'prayer', active: true },
+      { id: 'me5', dow: 3, start: '17:15', end: '18:00', title: 'Code de la route', code: 'CODE', type: 'code', active: true },
+      { id: 'me6', dow: 3, start: '18:25', end: '20:30', title: 'Arvit + Dîner', code: null, type: 'prayer', active: true },
+      { id: 'me7', dow: 3, start: '21:00', end: '22:15', title: 'Exercices courts U42 / U43', code: 'U42', type: 'review', active: true },
+      { id: 'j1', dow: 4, start: '13:30', end: '16:25', title: 'Rattrapage U5/U3 (Alternance)', code: 'U5', type: 'study', active: true },
+      { id: 'j2', dow: 4, start: '16:30', end: '17:00', title: 'Minha', code: null, type: 'prayer', active: true },
+      { id: 'j3', dow: 4, start: '17:15', end: '18:00', title: 'Code de la route', code: 'CODE', type: 'code', active: true },
+      { id: 'j4', dow: 4, start: '18:25', end: '20:30', title: 'Arvit + Dîner', code: null, type: 'prayer', active: true },
+      { id: 'j5', dow: 4, start: '21:00', end: '22:15', title: 'Erreurs de la semaine', code: 'U5', type: 'review', active: true },
+      { id: 'v1', dow: 5, start: '13:30', end: '15:30', title: 'U2 Langue vivante (Coupure nette avant Chabbat)', code: 'U2', type: 'study', active: true },
+    ];
+
+    function loadLocalVisitorData() {
+      try {
+        return {
+          savedNotes: JSON.parse(localStorage.getItem('opticap_visitor_notes') || 'null'),
+          savedCode: JSON.parse(localStorage.getItem('opticap_visitor_code') || 'null'),
+          savedSession: JSON.parse(localStorage.getItem('opticap_active_session') || 'null'),
+          topicProgress: JSON.parse(localStorage.getItem('opticap_topic_progress') || '{}'),
+          checkedCriteria: JSON.parse(localStorage.getItem('opticap_checked_criteria') || '{}')
+        };
+      } catch (e) {
+        return { savedNotes: null, savedCode: null, savedSession: null, topicProgress: {}, checkedCriteria: {} };
+      }
+    }
+
+    const visitorLocal = loadLocalVisitorData();
+
+    let appState = {
+      selectedDow: 4,
+      activePhase: 'mai_ecrits',
+      u5u3Toggle: 'U5',
+      selectedBlockId: 'j1',
+      selectedSubjectDetailCode: 'U5',
+      scheduleVersion: 1,
+      fridayCutoff: '15:30',
+      shabbatBufferMin: 45,
+      zmanimMethod: 'GRA',
+      themeMode: localStorage.getItem('opticap_theme_mode') || 'auto',
+      nightStart: localStorage.getItem('opticap_night_start') || '21:00',
+      nightEnd: localStorage.getItem('opticap_night_end') || '06:00',
+      blocks: JSON.parse(JSON.stringify(INITIAL_SEED_BLOCKS)),
+      syllabusTopics: JSON.parse(JSON.stringify(INITIAL_SYLLABUS_TOPICS)),
+      examCriteria: JSON.parse(JSON.stringify(INITIAL_EXAM_CRITERIA)),
+      topicProgress: visitorLocal.topicProgress,
+      checkedCriteria: visitorLocal.checkedCriteria,
+      referentielSources: [
+        { id: 'rs1', label: 'Référentiel national BTS Opticien-Lunetier (Éduscol)', url: 'https://eduscol.education.fr', lastChecked: '2026-01-12', status: 'inchange' },
+        { id: 'rs2', label: 'Fiche RNCP35796 — BTS Opticien-Lunetier (France Compétences)', url: 'https://www.francecompetences.fr/recherche/rncp/35796/', lastChecked: '2026-01-12', status: 'inchange' },
+        { id: 'rs3', label: 'Note d\'organisation session 2026 — SIEC Arcueil', url: 'https://www.siec.education.fr', lastChecked: '2026-01-12', status: 'inchange' },
+      ],
+      draftReferentiel: null,
+      activeSession: visitorLocal.savedSession,
+      visitorNotes: visitorLocal.savedNotes || {
+        stopNote: 'Vergence prismatique et décentrement horizontal sur verres progressifs.',
+        nextAction: 'Poser les signes algébriques (sens lumière) et refaire l\'application numérique sans corrigé.'
+      },
+      btsMilestones: [
+        { id: 'b1', code: 'U63', title: 'Dépôt numérique du rapport U63 (Cyclades)', dueDate: '2026-01-23', status: 'a_verifier', url: 'https://cyclades.education.gouv.fr' },
+        { id: 'b2', code: 'U63', title: 'Soutenance orale U63 (SIEC Arcueil)', dueDate: '2026-03-18', status: 'a_verifier', url: 'https://www.siec.education.fr' },
+        { id: 'b3', code: 'U5',  title: 'Épreuves écrites nationales BTS OL (Mai)', dueDate: '2026-05-11', status: 'verifie_convocation', url: 'https://www.siec.education.fr' },
+        { id: 'b4', code: 'U61', title: 'Épreuves pratiques U61/U62 & Oral U2', dueDate: '2026-06-08', status: 'a_verifier', url: 'https://www.siec.education.fr' },
+      ],
+      adminAuth: { isAuthenticated: false, accessToken: null, userId: null, email: null },
+      auditLogs: [],
+      codeAttempts: visitorLocal.savedCode || [
+        { id: 'c1', date: 'Hier 17:50', score: 37, themes: ['Priorités', 'Visibilité nuit'] },
+        { id: 'c2', date: 'Lun. 17:55', score: 35, themes: ['Distances sécurité'] },
+        { id: 'c3', date: 'Dim. 18:20', score: 38, themes: ['Stationnement'] },
+      ]
+    };
+
+    // --- RÉFÉRENTIEL OFFICIEL & CRITÈRES D'ÉVALUATION ---
+    function getCurrentTimerSubjectCode() {
+      const all = DAYS_META.flatMap(d => getDayBlocks(d.dow, false));
+      const b = all.find(x => x.id === appState.selectedBlockId);
+      const code = b && b.code && b.code !== 'CODE' ? b.code : 'U5';
+      return code;
+    }
+
+    function getTopicsForCode(code) {
+      return appState.syllabusTopics.filter(t => t.code === code);
+    }
+
+    function getCriteriaForCode(code) {
+      const list = appState.examCriteria.filter(c => c.code === code);
+      if (list.length > 0) return list;
+      return [
+        { id: `gen-${code}-1`, code, title: 'Maîtrise des savoirs associés du référentiel', evidence: 'Application rigoureuse des méthodes attendues sans omission.', ref: `Grille Jury ${code}` },
+        { id: `gen-${code}-2`, code, title: 'Clarté et structure de la démonstration', evidence: 'Rédaction précise, vocabulaire technique professionnel.', ref: `Grille Jury ${code}` },
+        { id: `gen-${code}-3`, code, title: 'Vérification finale des résultats', evidence: 'Cohérence des ordres de grandeur et des unités.', ref: `Grille Jury ${code}` },
+      ];
+    }
+
+    function renderActiveBlockSyllabusAndCriteria() {
+      const code = getCurrentTimerSubjectCode();
+      const topics = getTopicsForCode(code);
+      const activeTopic = topics.find(t => (appState.topicProgress[t.id] || 'a_revoir') !== 'acquis') || topics[0];
+      const criteria = getCriteriaForCode(code).slice(0, 3);
+
+      if (activeTopic) {
+        document.getElementById('active-topic-title').textContent = activeTopic.title;
+        document.getElementById('active-topic-ref').textContent = `${activeTopic.ref} • Vérifié le ${activeTopic.checkedDate}`;
+        const status = appState.topicProgress[activeTopic.id] || 'a_revoir';
+        const btn = document.getElementById('active-topic-status-btn');
+        btn.setAttribute('data-topic-id', activeTopic.id);
+        const statusMap = {
+          a_revoir: { label: 'À revoir', bg: 'var(--warn-soft)', fg: 'var(--warn-text)' },
+          en_cours: { label: 'En cours', bg: 'var(--accent-soft)', fg: 'var(--accent-text)' },
+          acquis:   { label: '✓ Acquis', bg: 'var(--ok-soft)', fg: 'var(--ok-text)' }
+        };
+        btn.textContent = statusMap[status].label;
+        btn.style.background = statusMap[status].bg;
+        btn.style.color = statusMap[status].fg;
+      }
+
+      const isPracticalOrReport = ['U63', 'U61', 'U62'].includes(code);
+      document.getElementById('active-criteria-heading').textContent = isPracticalOrReport
+        ? `3 Preuves concrètes ${code} à valider avant clôture :`
+        : `3 Critères Jury ${code} à valider avant clôture :`;
+
+      let checkedCount = 0;
+      document.getElementById('active-criteria-checklist').innerHTML = criteria.map(c => {
+        const isChecked = !!appState.checkedCriteria[c.id];
+        if (isChecked) checkedCount++;
+        return `
+          <label class="flex items-start gap-2.5 p-2 rounded-xl glass-card cursor-pointer min-w-0">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCriterionCheck('${c.id}')" class="mt-0.5 w-4 h-4 accent-indigo-500 shrink-0" />
+            <div class="min-w-0">
+              <div class="font-semibold text-t-primary leading-snug ${isChecked ? 'line-through opacity-70' : ''}">${c.title}</div>
+              <div class="text-[11px] text-t-muted mt-0.5">${c.evidence}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('active-criteria-counter').textContent = `${checkedCount}/${criteria.length}`;
+    }
+
+    function cycleActiveTopicStatus() {
+      const btn = document.getElementById('active-topic-status-btn');
+      const topicId = btn.getAttribute('data-topic-id');
+      if (!topicId) return;
+      cycleTopicProgress(topicId);
+      renderActiveBlockSyllabusAndCriteria();
+    }
+
+    function cycleTopicProgress(topicId) {
+      const order = ['a_revoir', 'en_cours', 'acquis'];
+      const cur = appState.topicProgress[topicId] || 'a_revoir';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      appState.topicProgress[topicId] = next;
+      localStorage.setItem('opticap_topic_progress', JSON.stringify(appState.topicProgress));
+      renderSubjectDetail();
+      renderActiveBlockSyllabusAndCriteria();
+    }
+
+    function toggleCriterionCheck(criterionId) {
+      appState.checkedCriteria[criterionId] = !appState.checkedCriteria[criterionId];
+      localStorage.setItem('opticap_checked_criteria', JSON.stringify(appState.checkedCriteria));
+      renderActiveBlockSyllabusAndCriteria();
+      renderSubjectDetail();
+    }
+
+    function openSubjectDetail(code) {
+      appState.selectedSubjectDetailCode = code || 'U5';
+      switchScreen('subject');
+      renderSubjectDetail();
+    }
+
+    function renderSubjectDetail() {
+      const code = appState.selectedSubjectDetailCode;
+      const subj = SUBJECTS.find(s => s.code === code) || SUBJECTS[0];
+      const topics = getTopicsForCode(code);
+      const criteria = getCriteriaForCode(code);
+
+      document.getElementById('subj-detail-badge').textContent = `${subj.code} • Coef ${subj.coef} • ${subj.window}`;
+      document.getElementById('subj-detail-title').textContent = `${subj.code} — ${subj.label}`;
+
+      document.getElementById('subj-switcher-pills').innerHTML = SUBJECTS.map(s => `
+        <button onclick="openSubjectDetail('${s.code}')" class="tap-target px-2.5 rounded-xl text-xs font-bold gpu-transition ${
+          s.code === code ? 'bg-t-accent' : 'elevated-card text-t-muted'
+        }">${s.code}</button>
+      `).join('');
+
+      const acquiredCount = topics.filter(t => appState.topicProgress[t.id] === 'acquis').length;
+      document.getElementById('subj-progress-summary').textContent = `${acquiredCount}/${topics.length} acquis`;
+
+      document.getElementById('subj-topics-list').innerHTML = topics.map(t => {
+        const st = appState.topicProgress[t.id] || 'a_revoir';
+        const stMeta = {
+          a_revoir: { label: 'À revoir', bg: 'var(--warn-soft)', fg: 'var(--warn-text)' },
+          en_cours: { label: 'En cours', bg: 'var(--accent-soft)', fg: 'var(--accent-text)' },
+          acquis:   { label: '✓ Acquis', bg: 'var(--ok-soft)', fg: 'var(--ok-text)' }
+        }[st];
+
+        return `
+          <div class="elevated-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-t-accent">${t.domain}</div>
+              <div class="text-xs sm:text-sm font-bold text-t-primary mt-0.5">${t.title}</div>
+              <div class="text-[10px] font-mono-tabular text-t-muted mt-1">${t.ref} • Vérifié le ${t.checkedDate}</div>
+            </div>
+            <button onclick="cycleTopicProgress('${t.id}')" class="tap-target px-3 rounded-xl text-xs font-semibold shrink-0 self-end sm:self-center" style="background: ${stMeta.bg}; color: ${stMeta.fg};">
+              ${stMeta.label}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const isPracticalOrReport = ['U63', 'U61', 'U62'].includes(code);
+      document.getElementById('subj-criteria-title').textContent = isPracticalOrReport
+        ? `Preuves concrètes exigées en jury (${code})`
+        : `Critères d'évaluation officiels (${code})`;
+
+      document.getElementById('subj-criteria-list').innerHTML = criteria.map(c => {
+        const isChecked = !!appState.checkedCriteria[c.id];
+        return `
+          <label class="elevated-card rounded-2xl p-3.5 flex items-start gap-3 cursor-pointer min-w-0">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCriterionCheck('${c.id}')" class="mt-0.5 w-4 h-4 accent-indigo-500 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-t-primary ${isChecked ? 'line-through opacity-70' : ''}">${c.title}</div>
+              <p class="text-[11px] text-t-secondary mt-1 leading-relaxed">${c.evidence}</p>
+              <div class="text-[10px] font-mono-tabular text-t-muted mt-1.5">${c.ref}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // --- ADMIN : SOUS-ONGLETS & IMPORT BROUILLON RÉFÉRENTIEL ---
+    function switchAdminSubtab(sub) {
+      const isSched = sub === 'schedule';
+      document.getElementById('admin-sub-schedule').classList.toggle('hidden', !isSched);
+      document.getElementById('admin-sub-referentiel').classList.toggle('hidden', isSched);
+      document.getElementById('adm-tab-schedule').className = isSched
+        ? 'tap-target px-4 rounded-2xl bg-t-accent text-xs font-semibold'
+        : 'tap-target px-4 rounded-2xl elevated-card text-t-secondary text-xs font-semibold';
+      document.getElementById('adm-tab-referentiel').className = !isSched
+        ? 'tap-target px-4 rounded-2xl bg-t-accent text-xs font-semibold'
+        : 'tap-target px-4 rounded-2xl elevated-card text-t-secondary text-xs font-semibold';
+      if (!isSched) {
+        renderAdminReferentielSources();
+        renderAdminReferentielPublished();
+      }
+    }
+
+    function parseReferentielDraft(e) {
+      e.preventDefault();
+      if (!appState.adminAuth.isAuthenticated) return;
+      const code = document.getElementById('ref-parse-subject').value;
+      const officialRef = document.getElementById('ref-parse-official-ref').value.trim();
+      const rawText = document.getElementById('ref-parse-raw-text').value.trim();
+      if (!rawText) return;
+
+      const lines = rawText.split(/\n+/).map(l => l.trim()).filter(l => l.length > 8);
+      const firstSentence = lines[0] ? lines[0].slice(0, 120) : 'Chapitre extrait du référentiel';
+      const secondSentence = lines[1] ? lines[1].slice(0, 140) : rawText.slice(0, 140);
+
+      appState.draftReferentiel = {
+        code,
+        officialRef,
+        topicTitle: firstSentence,
+        domain: `Domaine officiel ${code}`,
+        criterionTitle: `Validation des compétences (${code})`,
+        criterionEvidence: secondSentence,
+        citation: rawText.slice(0, 160) + (rawText.length > 160 ? '…' : '')
+      };
+
+      const d = appState.draftReferentiel;
+      document.getElementById('ref-draft-review-box').classList.remove('hidden');
+      document.getElementById('ref-draft-items').innerHTML = `
+        <div class="elevated-card rounded-2xl p-3 space-y-2">
+          <div>
+            <label class="block text-[10px] font-bold text-t-muted uppercase">Chapitre proposé (modifiable)</label>
+            <input type="text" id="draft-edit-topic" value="${d.topicTitle.replace(/"/g, '&quot;')}" class="tap-target w-full glass-card rounded-xl px-2.5 mt-1 text-xs text-t-primary" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-t-muted uppercase">Critère jury / preuve attendue (modifiable)</label>
+            <input type="text" id="draft-edit-criterion" value="${d.criterionEvidence.replace(/"/g, '&quot;')}" class="tap-target w-full glass-card rounded-xl px-2.5 mt-1 text-xs text-t-primary" />
+          </div>
+          <div class="text-[10px] text-t-muted italic">
+            Citation source : « ${d.citation} »
+          </div>
+        </div>
+      `;
+    }
+
+    function publishReferentielDraft() {
+      if (!appState.adminAuth.isAuthenticated || !appState.draftReferentiel) return;
+      const d = appState.draftReferentiel;
+      const finalTopic = document.getElementById('draft-edit-topic').value.trim();
+      const finalCriterion = document.getElementById('draft-edit-criterion').value.trim();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      appState.syllabusTopics.push({
+        id: 't-pub-' + Date.now(),
+        code: d.code,
+        domain: d.domain,
+        title: finalTopic,
+        ref: d.officialRef,
+        checkedDate: todayIso,
+        priority: 1
+      });
+
+      appState.examCriteria.push({
+        id: 'cr-pub-' + Date.now(),
+        code: d.code,
+        title: d.criterionTitle,
+        evidence: finalCriterion,
+        ref: d.officialRef
+      });
+
+      document.getElementById('ref-draft-review-box').classList.add('hidden');
+      document.getElementById('ref-parse-raw-text').value = '';
+      appState.draftReferentiel = null;
+
+      bumpVersion('REFERENTIEL_PUBLISHED', { code: d.code, topic: finalTopic });
+      renderAdminReferentielPublished();
+      renderActiveBlockSyllabusAndCriteria();
+    }
+
+    function renderAdminReferentielSources() {
+      document.getElementById('admin-ref-sources-list').innerHTML = appState.referentielSources.map(s => {
+        const needsReview = s.status === 'a_relire';
+        return `
+          <div class="elevated-card rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="font-semibold text-t-primary truncate">${s.label}</div>
+              <div class="text-[10px] font-mono-tabular text-t-muted mt-0.5">Contrôle SHA-256 : ${s.lastChecked}</div>
+            </div>
+            <button onclick="toggleRefSourceStatus('${s.id}')" class="tap-target px-3 rounded-xl text-[11px] font-semibold shrink-0" style="background: ${needsReview ? 'var(--warn-soft)' : 'var(--ok-soft)'}; color: ${needsReview ? 'var(--warn-text)' : 'var(--ok-text)'};">
+              ${needsReview ? '⚠ À relire' : '✓ Inchangé'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRefSourceStatus(id) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const src = appState.referentielSources.find(x => x.id === id);
+      if (!src) return;
+      src.status = src.status === 'inchange' ? 'a_relire' : 'inchange';
+      src.lastChecked = new Date().toISOString().slice(0, 10);
+      bumpVersion('REFERENTIEL_SOURCE_CHECKED', { label: src.label, status: src.status });
+      renderAdminReferentielSources();
+    }
+
+    function renderAdminReferentielPublished() {
+      const code = document.getElementById('admin-ref-filter-code').value;
+      const topics = getTopicsForCode(code);
+      document.getElementById('admin-ref-published-list').innerHTML = topics.map(t => `
+        <div class="elevated-card rounded-2xl p-3 flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <div class="font-semibold text-t-primary truncate">${t.title}</div>
+            <div class="text-[10px] font-mono-tabular text-t-muted">${t.ref} • ${t.checkedDate}</div>
+          </div>
+          <button onclick="deleteSyllabusTopic('${t.id}')" class="tap-target px-2.5 rounded-xl text-[11px] font-semibold shrink-0" style="background: var(--warn-soft); color: var(--warn-text);">
+            Retirer
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteSyllabusTopic(id) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const idx = appState.syllabusTopics.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = appState.syllabusTopics.splice(idx, 1);
+      bumpVersion('SYLLABUS_TOPIC_REMOVED', { code: removed.code, title: removed.title });
+      renderAdminReferentielPublished();
+      renderActiveBlockSyllabusAndCriteria();
+    }
+
+    // --- AUTHENTIFICATION ADMIN SUPABASE ---
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email-input').value.trim();
+      const password = document.getElementById('admin-password-input').value;
+      const errBox = document.getElementById('admin-login-error');
+      const btn = document.getElementById('admin-login-btn');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Vérification en cours...';
+
+      try {
+        const authRes = await fetch(`${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'apikey': PUBLIC_SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const authData = await authRes.json();
+        if (!authRes.ok || !authData.access_token || !authData.user) {
+          throw new Error(authData.error_description || authData.msg || 'Identifiants invalides.');
+        }
+
+        const profRes = await fetch(
+          `${PUBLIC_SUPABASE_URL}/rest/v1/profiles?user_id=eq.${authData.user.id}&select=role`,
+          {
+            headers: {
+              'apikey': PUBLIC_SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${authData.access_token}`
+            }
+          }
+        );
+
+        const profiles = await profRes.json();
+        if (!Array.isArray(profiles) || profiles.length === 0 || profiles[0].role !== 'admin') {
+          throw new Error("Accès refusé : droits administrateur requis.");
+        }
+
+        appState.adminAuth = {
+          isAuthenticated: true,
+          accessToken: authData.access_token,
+          userId: authData.user.id,
+          email: authData.user.email
+        };
+        document.getElementById('admin-password-input').value = '';
+        syncAdminGateUI();
+        await fetchRealAuditLogs();
+      } catch (err) {
+        errBox.textContent = err.message || 'Échec de connexion administrateur.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Se connecter';
+      }
+    }
+
+    function handleAdminLogout() {
+      appState.adminAuth = { isAuthenticated: false, accessToken: null, userId: null, email: null };
+      syncAdminGateUI();
+    }
+
+    function syncAdminGateUI() {
+      const isAuth = appState.adminAuth.isAuthenticated;
+      document.getElementById('admin-login-gate').classList.toggle('hidden', isAuth);
+      document.getElementById('admin-dashboard').classList.toggle('hidden', !isAuth);
+      if (isAuth) {
+        document.getElementById('admin-user-email').textContent = `Compte : ${appState.adminAuth.email}`;
+      }
+    }
+
+    async function fetchRealAuditLogs() {
+      if (!appState.adminAuth.isAuthenticated) return;
+      try {
+        const res = await fetch(
+          `${PUBLIC_SUPABASE_URL}/rest/v1/schedule_audit_logs?select=action,payload,created_at&order=created_at.desc&limit=20`,
+          {
+            headers: {
+              'apikey': PUBLIC_SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${appState.adminAuth.accessToken}`
+            }
+          }
+        );
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows)) {
+            appState.auditLogs = rows.map(r => ({
+              ts: new Date(r.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+              action: r.action,
+              detail: typeof r.payload === 'object' ? JSON.stringify(r.payload) : String(r.payload)
+            }));
+            renderAdminAuditLogs();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function insertRealAuditLog(action, payloadObj) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const ts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+      appState.auditLogs.unshift({ ts, action, detail: JSON.stringify(payloadObj) });
+      renderAdminAuditLogs();
+
+      try {
+        await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/schedule_audit_logs`, {
+          method: 'POST',
+          headers: {
+            'apikey': PUBLIC_SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${appState.adminAuth.accessToken}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            actor_id: appState.adminAuth.userId,
+            action,
+            payload: payloadObj
+          })
+        });
+      } catch (e) {}
+    }
+
+    function updateLiveClockAndAutoTheme() {
+      const now = new Date();
+      const parisTime = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'Europe/Paris',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }).format(now);
+
+      const parisHHMM = parisTime.slice(0, 5);
+      document.getElementById('live-paris-clock').textContent = parisTime;
+      document.getElementById('watch-clock').textContent = parisHHMM;
+
+      if (appState.themeMode === 'auto') applyTheme('auto', parisHHMM);
+    }
+
+    function applyTheme(mode, currentHHMM) {
+      appState.themeMode = mode;
+      localStorage.setItem('opticap_theme_mode', mode);
+
+      let resolved = mode;
+      if (mode === 'auto') {
+        const hhmm = currentHHMM || new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date());
+        const ns = appState.nightStart;
+        const ne = appState.nightEnd;
+        const isNightWindow = ns > ne ? (hhmm >= ns || hhmm < ne) : (hhmm >= ns && hhmm < ne);
+        if (isNightWindow) resolved = 'night';
+        else resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+
+      document.documentElement.setAttribute('data-theme', resolved);
+      const colors = { light: '#eef2f6', dark: '#070b14', night: '#090603' };
+      document.getElementById('meta-theme-color').setAttribute('content', colors[resolved] || '#070b14');
+
+      const resolvedSub = { night: 'Nuit', light: 'Clair', dark: 'Sombre' }[resolved] || '';
+      const metaMap = {
+        auto:  { icon: '🔄', label: `Auto (${resolvedSub})` },
+        dark:  { icon: '🌙', label: 'Sombre' },
+        night: { icon: '🕯️', label: 'Nuit Ambre' },
+        light: { icon: '☀️', label: 'Clair' },
+      };
+      document.getElementById('theme-icon').textContent = metaMap[mode].icon;
+      document.getElementById('theme-label').textContent = metaMap[mode].label;
+    }
+
+    function cycleThemeMode() {
+      const order = ['auto', 'light', 'dark', 'night'];
+      const next = order[(order.indexOf(appState.themeMode) + 1) % order.length];
+      applyTheme(next);
+    }
+
+    function refreshJewishBannerAndFridayCheck() {
+      const tzeit = appState.zmanimMethod === 'MGA' ? '18:06' : '17:42';
+      document.getElementById('zmanim-city-badge').textContent = `Paris (${appState.zmanimMethod})`;
+      document.getElementById('z-tzeit').textContent = tzeit;
+
+      const candle = '16:36';
+      const [ch, cm] = candle.split(':').map(Number);
+      const cutTotal = ch * 60 + cm - Number(appState.shabbatBufferMin);
+      const dynamicCutoff = `${String(Math.floor(cutTotal / 60)).padStart(2, '0')}:${String(cutTotal % 60).padStart(2, '0')}`;
+
+      document.getElementById('next-jewish-event').textContent =
+        `Allumage Ven. ${candle} • Coupure ${dynamicCutoff} (-${appState.shabbatBufferMin}m)`;
+
+      const effectiveLimit = dynamicCutoff < appState.fridayCutoff ? dynamicCutoff : appState.fridayCutoff;
+      const fridayBlocks = appState.blocks.filter(b => b.dow === 5 && b.active);
+      const exceeding = fridayBlocks.find(b => b.end > effectiveLimit);
+
+      const alertBox = document.getElementById('friday-cutoff-alert');
+      if (exceeding) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('friday-cutoff-alert-text').textContent =
+          `Alerte Vendredi : « ${exceeding.title} » finit à ${exceeding.end} (après coupure ${effectiveLimit} avant Chabbat).`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+    }
+
+    function calcDurationMins(start, end) {
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      return Math.max(10, (eh * 60 + em) - (sh * 60 + sm));
+    }
+
+    function getDayBlocks(dow, includeInactive = false) {
+      return appState.blocks
+        .filter(b => b.dow === dow && (includeInactive || b.active))
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .map(b => {
+          const copy = { ...b, mins: calcDurationMins(b.start, b.end) };
+          if (copy.id === 'j1') {
+            copy.code = appState.u5u3Toggle;
+            copy.title = `Rattrapage ${appState.u5u3Toggle} (${appState.u5u3Toggle === 'U5' ? 'Analyse de la vision' : 'Gestion / Droit'})`;
+          }
+          return copy;
+        });
+    }
+
+    function renderCoefs() {
+      document.getElementById('coefs-grid').innerHTML = SUBJECTS.map(s => `
+        <button onclick="openSubjectDetail('${s.code}')" class="tap-target flex items-center justify-between px-2.5 py-1.5 rounded-xl elevated-card hover:gold-accent-border gpu-transition gpu-press min-w-0 text-left">
+          <span class="font-semibold text-t-primary truncate">${s.code} <span class="text-t-muted font-normal">(${s.window})</span></span>
+          <span class="font-mono-tabular font-bold text-t-accent shrink-0 ml-1">c.${s.coef} →</span>
+        </button>
+      `).join('');
+    }
+
+    function renderDayPills() {
+      document.getElementById('day-pills').innerHTML = DAYS_META.map(d => {
+        const active = d.dow === appState.selectedDow;
+        return `
+          <button onclick="selectDay(${d.dow})" class="tap-target rounded-xl text-xs font-semibold gpu-transition gpu-press ${
+            active ? 'bg-t-accent' : 'elevated-card text-t-muted'
+          }">${d.short}</button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(dow) {
+      appState.selectedDow = dow;
+      document.getElementById('current-day-title').textContent = DAYS_META.find(d => d.dow === dow).name;
+      renderDayPills();
+      renderTodayBlocks();
+    }
+
+    function toggleU5U3() {
+      appState.u5u3Toggle = appState.u5u3Toggle === 'U5' ? 'U3' : 'U5';
+      document.getElementById('u5u3-label').textContent = appState.u5u3Toggle;
+      renderTodayBlocks();
+      renderWeekGrid();
+      renderActiveBlockSyllabusAndCriteria();
+    }
+
+    function changePhase(phase) {
+      appState.activePhase = phase;
+      const list = document.getElementById('today-blocks-list');
+      list.style.opacity = '0.4';
+      setTimeout(() => {
+        renderTodayBlocks();
+        renderWeekGrid();
+        list.style.opacity = '1';
+      }, 120);
+    }
+
+    function renderTodayBlocks() {
+      const blocks = getDayBlocks(appState.selectedDow, false);
+      document.getElementById('today-blocks-list').innerHTML = blocks.map(b => {
+        const isSelected = b.id === appState.selectedBlockId;
+        const isStudy = ['study', 'code', 'review'].includes(b.type);
+        const subj = SUBJECTS.find(s => s.code === b.code);
+        const topic = b.code && b.code !== 'CODE' ? getTopicsForCode(b.code)[0] : null;
+
+        return `
+          <div onclick="${isStudy ? `selectBlockForTimer('${b.id}')` : ''}"
+            class="tap-target p-3 rounded-2xl border gpu-transition flex items-center justify-between gap-2.5 min-w-0 ${
+              isStudy ? 'cursor-pointer gpu-press' : 'opacity-70'
+            } ${isSelected ? 'bg-t-accent-soft gold-accent-border' : 'elevated-card'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="font-mono-tabular text-xs font-semibold text-t-primary shrink-0">
+                ${b.start}<br><span class="text-t-muted font-normal">${b.end}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold text-t-primary truncate">${b.title}</div>
+                <div class="text-[11px] text-t-muted mt-0.5 font-mono-tabular truncate">
+                  ${b.code || (b.type === 'prayer' ? 'Tefila' : 'Pause')} ${subj ? `• Coef ${subj.coef}` : ''} • ${b.mins} min
+                </div>
+                ${topic ? `<div class="text-[10px] text-t-accent truncate mt-0.5">Réf. : ${topic.title}</div>` : ''}
+              </div>
+            </div>
+            ${isStudy ? `<span class="text-xs font-semibold text-t-accent shrink-0">${isSelected ? 'Actif' : 'Choisir →'}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectBlockForTimer(blockId) {
+      if (appState.activeSession) return;
+      appState.selectedBlockId = blockId;
+      const all = DAYS_META.flatMap(d => getDayBlocks(d.dow, false));
+      const b = all.find(x => x.id === blockId);
+      if (!b) return;
+
+      const subj = SUBJECTS.find(s => s.code === b.code);
+      document.getElementById('timer-subject-badge').textContent = `${b.code || 'BLOC'} ${subj ? `• Coef ${subj.coef}` : ''}`;
+      document.getElementById('timer-block-title').textContent = b.title;
+      document.getElementById('timer-block-hours').textContent = `Créneau : ${b.start} – ${b.end} (${b.mins} min)`;
+
+      document.getElementById('watch-subject').textContent = `${b.code || 'BLOC'} ${subj ? `• C.${subj.coef}` : ''}`;
+      document.getElementById('watch-title').textContent = b.title;
+
+      renderTodayBlocks();
+      renderActiveBlockSyllabusAndCriteria();
+      tickTimerDisplay();
+    }
+
+    function startStudySession() {
+      const all = DAYS_META.flatMap(d => getDayBlocks(d.dow, false));
+      const b = all.find(x => x.id === appState.selectedBlockId) || all[0];
+      const now = new Date();
+      const totalMs = (b.mins || 75) * 60000;
+      const endsAt = new Date(now.getTime() + totalMs);
+
+      appState.activeSession = {
+        blockId: b.id,
+        titleSnapshot: b.title,
+        status: 'running',
+        startedAt: now.toISOString(),
+        endsAt: endsAt.toISOString(),
+        totalMs
+      };
+      localStorage.setItem('opticap_active_session', JSON.stringify(appState.activeSession));
+      heroState.manualExpand = false;
+      syncHeroCollapseState();
+      renderActiveBlockSyllabusAndCriteria();
+      playSoftChime('start');
+      tickTimerDisplay();
+    }
+
+    function completeStudySession() {
+      appState.activeSession = null;
+      localStorage.removeItem('opticap_active_session');
+      heroState.manualExpand = false;
+      syncHeroCollapseState();
+      playSoftChime('end');
+      tickTimerDisplay();
+    }
+
+    const HERO_SLIDES = [
+      {
+        tag: '01 / 04 • Voiture de luxe',
+        title: 'La discipline avant le confort',
+        caption: 'Aucun raccourci : chaque heure d\'optique géométrique et d\'analyse de la vision validée aujourd\'hui paie la liberté de demain.',
+        bgSvg: `<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="800" height="220" fill="url(#g1)"/><path d="M120 155 Q230 95 430 95 L590 118 Q660 128 680 155 Z" fill="none" stroke="#94a3b8" stroke-width="2" opacity="0.35"/><circle cx="235" cy="158" r="24" fill="none" stroke="#cbd5e1" stroke-width="2.5" opacity="0.4"/><circle cx="575" cy="158" r="24" fill="none" stroke="#cbd5e1" stroke-width="2.5" opacity="0.4"/></svg>`
+      },
+      {
+        tag: '02 / 04 • Famille',
+        title: 'La présence réelle, pas seulement payer des factures',
+        caption: 'Construire un foyer disponible le soir et avant Chabbat : l\'organisation rigoureuse libère du temps de qualité.',
+        bgSvg: `<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1c1917"/><stop offset="60%" stop-color="#451a03"/><stop offset="100%" stop-color="#78350f"/></linearGradient></defs><rect width="800" height="220" fill="url(#g2)"/><circle cx="620" cy="70" r="85" fill="#f59e0b" opacity="0.14"/><path d="M0 175 Q400 135 800 175 L800 220 L0 220 Z" fill="#fbbf24" opacity="0.12"/></svg>`
+      },
+      {
+        tag: '03 / 04 • Torah',
+        title: 'La régularité quotidienne dès aujourd\'hui, pas dans 20 ans',
+        caption: 'Minha, Arvit, étude fixée et coupure nette le vendredi : la constance quotidienne est le socle de toute réussite.',
+        bgSvg: `<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#172554"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="800" height="220" fill="url(#g3)"/><rect x="520" y="38" width="130" height="145" rx="8" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.28"/><line x1="585" y1="38" x2="585" y2="183" stroke="#fbbf24" stroke-width="1.5" opacity="0.28"/></svg>`
+      },
+      {
+        tag: '04 / 04 • Vie confortable',
+        title: 'La marge de sécurité : zéro dette subie, zéro panique',
+        caption: 'La sérénité financière vient de la maîtrise de son métier d\'opticien-lunetier et d\'une gestion saine étape par étape.',
+        bgSvg: `<svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#064e3b"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="800" height="220" fill="url(#g4)"/><path d="M80 165 L250 130 L420 110 L680 55" fill="none" stroke="#34d399" stroke-width="2.5" opacity="0.32"/></svg>`
+      }
+    ];
+
+    let heroState = { index: 0, hovered: false, touchStartX: 0, manualExpand: false, intervalId: null };
+
+    function renderHeroSlide() {
+      const s = HERO_SLIDES[heroState.index];
+      document.getElementById('hero-slide-tag').textContent = s.tag;
+      document.getElementById('hero-slide-title').textContent = s.title;
+      document.getElementById('hero-slide-caption').textContent = s.caption;
+      document.getElementById('hero-visual-layer').innerHTML = s.bgSvg;
+
+      document.getElementById('hero-dots').innerHTML = HERO_SLIDES.map((_, idx) => `
+        <button onclick="goToHeroSlide(${idx})" aria-label="Diapositive ${idx + 1}"
+          class="h-2 rounded-full gpu-transition ${idx === heroState.index ? 'w-5 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/70'}">
+        </button>
+      `).join('');
+    }
+
+    function goToHeroSlide(idx) {
+      heroState.index = (idx + HERO_SLIDES.length) % HERO_SLIDES.length;
+      renderHeroSlide();
+    }
+    function nextHeroSlide() { goToHeroSlide(heroState.index + 1); }
+    function prevHeroSlide() { goToHeroSlide(heroState.index - 1); }
+    function heroPauseHover(state) { heroState.hovered = state; }
+    function heroTouchStart(e) { if (e.touches && e.touches[0]) heroState.touchStartX = e.touches[0].clientX; }
+    function heroTouchEnd(e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - heroState.touchStartX;
+      if (Math.abs(dx) > 36) dx < 0 ? nextHeroSlide() : prevHeroSlide();
+    }
+
+    function syncHeroCollapseState() {
+      const isRunning = appState.activeSession && appState.activeSession.status === 'running';
+      const shouldCollapse = isRunning && !heroState.manualExpand;
+      document.getElementById('hero-collapsed-bar').classList.toggle('hidden', !shouldCollapse);
+      document.getElementById('hero-expanded-content').classList.toggle('hidden', shouldCollapse);
+    }
+
+    function toggleHeroManualExpand() {
+      heroState.manualExpand = !heroState.manualExpand;
+      syncHeroCollapseState();
+    }
+
+    function initHeroCarousel() {
+      renderHeroSlide();
+      syncHeroCollapseState();
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!prefersReducedMotion) {
+        heroState.intervalId = setInterval(() => {
+          const isRunning = appState.activeSession && appState.activeSession.status === 'running';
+          if (!heroState.hovered && !isRunning) nextHeroSlide();
+        }, 7000);
+      }
+    }
+
+    let audioEngine = { activeMode: null, noise: null, filter: null, lfo: null, synth: null, breathTimer: null, volumeDb: -18 };
+
+    function toggleAudioPanel() {
+      switchScreen('today');
+      document.getElementById('audio-studio-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!audioEngine.activeMode) toggleSoundscape('brown');
+    }
+
+    async function playSoftChime(type) {
+      try {
+        await Tone.start();
+        const chime = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.04, decay: 0.6, sustain: 0.1, release: 1.4 }
+        }).toDestination();
+        chime.volume.value = -14;
+        if (type === 'start') chime.triggerAttackRelease(['C5', 'G5'], '8n');
+        else chime.triggerAttackRelease(['G4', 'B4', 'D5', 'G5'], '4n');
+      } catch (e) {}
+    }
+
+    function stopAllAudio() {
+      ['noise', 'filter', 'lfo', 'synth'].forEach(k => {
+        if (audioEngine[k]) {
+          try { if (audioEngine[k].stop) audioEngine[k].stop(); audioEngine[k].dispose(); } catch (e) {}
+          audioEngine[k] = null;
+        }
+      });
+      if (audioEngine.breathTimer) { clearInterval(audioEngine.breathTimer); audioEngine.breathTimer = null; }
+      audioEngine.activeMode = null;
+
+      ['brown', 'alpha', 'rain', 'waves', 'breath', 'bowl'].forEach(m => {
+        const btn = document.getElementById(`snd-btn-${m}`);
+        if (btn) btn.className = 'tap-target elevated-card p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0';
+      });
+      document.getElementById('breath-guide-box').classList.add('hidden');
+      document.getElementById('breath-orb').classList.remove('breathe-active');
+      document.getElementById('audio-active-pill').classList.add('hidden');
+      document.getElementById('header-audio-label').textContent = 'Audio';
+    }
+
+    async function toggleSoundscape(mode) {
+      if (audioEngine.activeMode === mode) { stopAllAudio(); return; }
+      stopAllAudio();
+      await Tone.start();
+      audioEngine.activeMode = mode;
+
+      const activeBtn = document.getElementById(`snd-btn-${mode}`);
+      if (activeBtn) activeBtn.className = 'tap-target bg-t-accent-soft gold-accent-border border p-2.5 rounded-2xl text-left gpu-transition gpu-press min-w-0';
+      document.getElementById('audio-active-pill').classList.remove('hidden');
+
+      if (mode === 'brown') {
+        document.getElementById('header-audio-label').textContent = 'Focus';
+        audioEngine.filter = new Tone.Filter(260, 'lowpass').toDestination();
+        audioEngine.noise = new Tone.Noise('brown').connect(audioEngine.filter);
+        audioEngine.noise.volume.value = audioEngine.volumeDb;
+        audioEngine.noise.start();
+      } else if (mode === 'alpha') {
+        document.getElementById('header-audio-label').textContent = 'Alpha';
+        audioEngine.synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 2.0, decay: 1.0, sustain: 0.8, release: 3.0 } }).toDestination();
+        audioEngine.synth.volume.value = audioEngine.volumeDb - 6;
+        audioEngine.synth.triggerAttack(['A3', 'E4']);
+      } else if (mode === 'rain') {
+        document.getElementById('header-audio-label').textContent = 'Pluie';
+        audioEngine.filter = new Tone.Filter(950, 'bandpass').toDestination();
+        audioEngine.noise = new Tone.Noise('pink').connect(audioEngine.filter);
+        audioEngine.noise.volume.value = audioEngine.volumeDb - 3;
+        audioEngine.noise.start();
+      } else if (mode === 'waves') {
+        document.getElementById('header-audio-label').textContent = 'Vagues';
+        audioEngine.filter = new Tone.Filter(400, 'lowpass').toDestination();
+        audioEngine.noise = new Tone.Noise('pink').connect(audioEngine.filter);
+        audioEngine.noise.volume.value = audioEngine.volumeDb - 2;
+        audioEngine.lfo = new Tone.LFO('0.11hz', 160, 620).connect(audioEngine.filter.frequency);
+        audioEngine.lfo.start();
+        audioEngine.noise.start();
+      } else if (mode === 'breath') {
+        document.getElementById('header-audio-label').textContent = 'Calme';
+        document.getElementById('breath-guide-box').classList.remove('hidden');
+        document.getElementById('breath-orb').classList.add('breathe-active');
+        audioEngine.synth = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 1.5, decay: 1.0, sustain: 0.4, release: 2.5 } }).toDestination();
+        audioEngine.synth.volume.value = audioEngine.volumeDb - 4;
+        let step = 0;
+        const runBreathCycle = () => {
+          const textEl = document.getElementById('breath-phase-text');
+          if (step === 0) {
+            textEl.textContent = 'Inspire lentement par le nez (4s)...';
+            if (audioEngine.synth) audioEngine.synth.triggerAttackRelease('C4', 3.5);
+          } else if (step === 4) {
+            textEl.textContent = 'Expire longuement et relâche les épaules (6s)...';
+            if (audioEngine.synth) audioEngine.synth.triggerAttackRelease('G3', 5.2);
+          }
+          step = (step + 1) % 10;
+        };
+        runBreathCycle();
+        audioEngine.breathTimer = setInterval(runBreathCycle, 1000);
+      } else if (mode === 'bowl') {
+        document.getElementById('header-audio-label').textContent = 'Bol';
+        audioEngine.synth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'sine' }, envelope: { attack: 0.4, decay: 4.5, sustain: 0.05, release: 4.0 } }).toDestination();
+        audioEngine.synth.volume.value = audioEngine.volumeDb - 2;
+        const strikeBowl = () => { if (audioEngine.synth) audioEngine.synth.triggerAttackRelease(['F3', 'C4', 'A4'], 6.0); };
+        strikeBowl();
+        audioEngine.breathTimer = setInterval(strikeBowl, 7500);
+      }
+    }
+
+    function updateAudioVolume(val) {
+      audioEngine.volumeDb = Number(val);
+      if (audioEngine.noise) audioEngine.noise.volume.value = (audioEngine.activeMode === 'rain' || audioEngine.activeMode === 'waves') ? audioEngine.volumeDb - 3 : audioEngine.volumeDb;
+      if (audioEngine.synth) audioEngine.synth.volume.value = audioEngine.volumeDb - 4;
+    }
+
+    function toggleWatchSession() {
+      if (appState.activeSession) completeStudySession();
+      else startStudySession();
+    }
+
+    function tickTimerDisplay() {
+      const btnStart = document.getElementById('btn-start-session');
+      const btnStop = document.getElementById('btn-stop-session');
+      const watchBtn = document.getElementById('watch-action-btn');
+      const watchRing = document.getElementById('watch-ring-progress');
+      const progressBar = document.getElementById('timer-progress-bar');
+      const RING_CIRCUMFERENCE = 942.48;
+
+      if (appState.activeSession) {
+        btnStart.disabled = true;
+        btnStart.classList.add('opacity-50');
+        btnStop.disabled = false;
+        btnStop.className = 'tap-target px-4 rounded-2xl bg-emerald-600 text-white font-semibold text-sm gpu-transition';
+        watchBtn.textContent = 'TERMINER';
+        watchBtn.className = 'min-h-[48px] px-7 rounded-full bg-emerald-600 active:scale-95 text-white font-bold text-xs tracking-wider uppercase shadow-lg gpu-transition';
+
+        const endMs = new Date(appState.activeSession.endsAt).getTime();
+        const startMs = new Date(appState.activeSession.startedAt).getTime();
+        const totalMs = Math.max(1000, endMs - startMs);
+        const remMs = Math.max(0, endMs - Date.now());
+        const ratio = Math.min(1, Math.max(0, 1 - remMs / totalMs));
+        progressBar.style.transform = `scaleX(${ratio})`;
+        if (watchRing) {
+          watchRing.style.stroke = '#10b981';
+          watchRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+        }
+
+        const secs = Math.floor(remMs / 1000);
+        const formatted = `${String(Math.floor(secs / 3600)).padStart(2, '0')}:${String(Math.floor((secs % 3600) / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+        document.getElementById('timer-display').textContent = formatted;
+        document.getElementById('watch-timer').textContent = formatted;
+        document.getElementById('timer-status-text').innerHTML = '<span style="color: var(--ok-text);" class="font-semibold">● En cours</span>';
+        document.getElementById('timer-timestamps').textContent = `Fin prévue : ${new Date(appState.activeSession.endsAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+      } else {
+        btnStart.disabled = false;
+        btnStart.classList.remove('opacity-50');
+        btnStop.disabled = true;
+        btnStop.className = 'tap-target px-4 rounded-2xl elevated-card text-t-muted font-semibold text-sm gpu-transition disabled:opacity-50';
+        watchBtn.textContent = 'DÉMARRER';
+        watchBtn.className = 'min-h-[48px] px-7 rounded-full bg-indigo-600 active:scale-95 text-white font-bold text-xs tracking-wider uppercase shadow-lg gpu-transition';
+        progressBar.style.transform = 'scaleX(0)';
+        if (watchRing) {
+          watchRing.style.stroke = '#6366f1';
+          watchRing.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+        }
+
+        const all = DAYS_META.flatMap(d => getDayBlocks(d.dow, false));
+        const b = all.find(x => x.id === appState.selectedBlockId) || all[0];
+        const mins = b ? b.mins : 75;
+        const formatted = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}:00`;
+        document.getElementById('timer-display').textContent = formatted;
+        document.getElementById('watch-timer').textContent = formatted;
+        document.getElementById('timer-status-text').textContent = 'Prêt • En attente';
+        document.getElementById('timer-timestamps').textContent = 'Horodatage local prêt';
+      }
+    }
+
+    function openCoachDrawer() {
+      document.getElementById('coach-panel').classList.toggle('hidden');
+    }
+
+    function triggerResumeCoach() {
+      const note = document.getElementById('stop-note-input').value.trim();
+      if (!note) return;
+      const action = `Reprendre « ${note} » : écrire la formule avec conventions de signe (4 min) puis résoudre l'étape suivante sans corrigé (6 min).`;
+      appState.visitorNotes = { stopNote: note, nextAction: action };
+      localStorage.setItem('opticap_visitor_notes', JSON.stringify(appState.visitorNotes));
+
+      document.getElementById('last-stop-note').textContent = note;
+      document.getElementById('last-next-action').textContent = action;
+
+      const out = document.getElementById('coach-output');
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="p-3 rounded-2xl bg-t-accent-soft">
+          <strong>Action 10 min enregistrée :</strong> ${action}
+          <div class="mt-1.5 text-t-primary">• Q1 : Quelles sont les unités SI obligatoires ?<br>• Q2 : Quel est le signe algébrique de chaque grandeur ?</div>
+        </div>
+      `;
+    }
+
+    function renderBtsMilestones() {
+      document.getElementById('bts-milestones-list').innerHTML = appState.btsMilestones.map(m => {
+        const isVerified = m.status === 'verifie_convocation';
+        return `
+          <div class="elevated-card rounded-2xl p-3 flex items-center justify-between gap-2.5 text-xs min-w-0">
+            <div class="min-w-0">
+              <div class="font-semibold text-t-primary truncate">${m.code} • ${m.title}</div>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px]">
+                <span class="font-mono-tabular text-t-secondary">${m.dueDate}</span>
+                <span class="px-2 py-0.5 rounded-md font-medium" style="background: ${isVerified ? 'var(--ok-soft)' : 'var(--warn-soft)'}; color: ${isVerified ? 'var(--ok-text)' : 'var(--warn-text)'};">
+                  ${isVerified ? '✓ Vérifié convocation' : 'À vérifier'}
+                </span>
+              </div>
+            </div>
+            <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="tap-target px-2.5 rounded-xl glass-card text-[11px] font-semibold text-t-accent flex items-center shrink-0">
+              Portail ↗
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWeekGrid() {
+      document.getElementById('week-grid').innerHTML = DAYS_META.map(d => {
+        const blocks = getDayBlocks(d.dow, false);
+        return `
+          <div class="glass-card rounded-3xl p-4 min-w-0">
+            <div class="text-xs font-bold text-t-accent uppercase tracking-wider mb-2.5 pb-2 border-b border-t-subtle truncate">
+              ${d.name}
+            </div>
+            <div class="space-y-2.5">
+              ${blocks.map(b => {
+                const topic = b.code && b.code !== 'CODE' ? getTopicsForCode(b.code)[0] : null;
+                return `
+                  <div class="text-xs flex items-start justify-between gap-2 min-w-0 ${b.type === 'prayer' || b.type === 'break' ? 'text-t-muted' : 'text-t-primary'}">
+                    <span class="font-mono-tabular text-[11px] shrink-0">${b.start}</span>
+                    <div class="text-right min-w-0">
+                      <div class="leading-snug break-words">${b.title}</div>
+                      ${topic ? `<button onclick="openSubjectDetail('${b.code}')" class="text-[10px] text-t-accent underline truncate max-w-full block ml-auto">${topic.title}</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportICS(scope) {
+      const blocks = scope === 'day'
+        ? getDayBlocks(appState.selectedDow, false)
+        : DAYS_META.flatMap(d => getDayBlocks(d.dow, false));
+
+      const now = new Date();
+      let ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        `PRODID:-//OptiCap 2026 v${appState.scheduleVersion}//BTS OL//FR`,
+        `X-OPTICAP-SCHEDULE-VERSION:${appState.scheduleVersion}`,
+      ];
+
+      blocks.forEach((b, idx) => {
+        const diff = (b.dow - now.getDay() + 7) % 7;
+        const target = new Date(now);
+        target.setDate(now.getDate() + diff);
+        const yyyy = target.getFullYear();
+        const mm = String(target.getMonth() + 1).padStart(2, '0');
+        const dd = String(target.getDate()).padStart(2, '0');
+
+        ics.push(
+          'BEGIN:VEVENT',
+          `UID:opticap-v${appState.scheduleVersion}-${b.id}-${idx}@opticap2026.fr`,
+          `DTSTAMP:${yyyy}${mm}${dd}T080000Z`,
+          `DTSTART;TZID=Europe/Paris:${yyyy}${mm}${dd}T${b.start.replace(':', '')}00`,
+          `DTEND;TZID=Europe/Paris:${yyyy}${mm}${dd}T${b.end.replace(':', '')}00`,
+          `SUMMARY:${b.title}`,
+          'END:VEVENT'
+        );
+      });
+
+      ics.push('END:VCALENDAR');
+      const blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `opticap-semaine-v${appState.scheduleVersion}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function bumpVersion(action, payloadObj) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      appState.scheduleVersion += 1;
+      document.getElementById('version-badge').textContent = `v${appState.scheduleVersion}`;
+      document.getElementById('admin-version').textContent = String(appState.scheduleVersion);
+      document.getElementById('week-version-num').textContent = String(appState.scheduleVersion);
+
+      insertRealAuditLog(action, payloadObj);
+      refreshJewishBannerAndFridayCheck();
+    }
+
+    function renderAdminBlocks() {
+      const dow = Number(document.getElementById('admin-day-filter').value);
+      const blocks = getDayBlocks(dow, true);
+
+      document.getElementById('admin-blocks-list').innerHTML = blocks.map(b => `
+        <div class="elevated-card rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs min-w-0 ${!b.active ? 'opacity-50' : ''}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" ${b.active ? 'checked' : ''} onchange="adminToggleBlock('${b.id}')" class="w-4 h-4 shrink-0" />
+            <span class="font-mono-tabular font-semibold text-t-primary shrink-0">${b.start}–${b.end}</span>
+            <span class="truncate text-t-secondary">${b.title}</span>
+          </div>
+          <button onclick="adminDeleteBlock('${b.id}')" class="tap-target px-3 rounded-xl text-xs font-semibold shrink-0 self-end sm:self-auto" style="background: var(--warn-soft); color: var(--warn-text);">
+            Supprimer
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function adminAddBlock(e) {
+      e.preventDefault();
+      if (!appState.adminAuth.isAuthenticated) return;
+      const dow = Number(document.getElementById('admin-day-filter').value);
+      const start = document.getElementById('adm-start').value;
+      const end = document.getElementById('adm-end').value;
+      const title = document.getElementById('adm-title').value.trim();
+      const code = document.getElementById('adm-code').value;
+      const msgBox = document.getElementById('admin-validation-msg');
+
+      if (start >= end) {
+        msgBox.classList.remove('hidden');
+        msgBox.textContent = 'Erreur : l\'heure de début doit être antérieure à l\'heure de fin.';
+        return;
+      }
+      const sameDay = appState.blocks.filter(b => b.dow === dow && b.active);
+      const conflict = sameDay.find(b => start < b.end && end > b.start);
+      if (conflict) {
+        msgBox.classList.remove('hidden');
+        msgBox.textContent = `Chevauchement bloqué : entre en conflit avec « ${conflict.title} » (${conflict.start}–${conflict.end}).`;
+        return;
+      }
+
+      msgBox.classList.add('hidden');
+      appState.blocks.push({
+        id: 'adm-' + Date.now(),
+        dow,
+        start,
+        end,
+        title,
+        code,
+        type: code === 'CODE' ? 'code' : 'study',
+        active: true,
+      });
+      document.getElementById('adm-title').value = '';
+
+      bumpVersion('BLOCK_CREATED', { dow, start, end, title });
+      renderAdminBlocks();
+      renderTodayBlocks();
+      renderWeekGrid();
+    }
+
+    function adminToggleBlock(id) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const b = appState.blocks.find(x => x.id === id);
+      if (!b) return;
+      b.active = !b.active;
+      bumpVersion('BLOCK_TOGGLED', { title: b.title, is_active: b.active });
+      renderAdminBlocks();
+      renderTodayBlocks();
+      renderWeekGrid();
+    }
+
+    function adminDeleteBlock(id) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const idx = appState.blocks.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = appState.blocks.splice(idx, 1);
+      bumpVersion('BLOCK_DELETED', { title: removed.title });
+      renderAdminBlocks();
+      renderTodayBlocks();
+      renderWeekGrid();
+    }
+
+    function resetScheduleToSeed() {
+      if (!appState.adminAuth.isAuthenticated) return;
+      appState.blocks = JSON.parse(JSON.stringify(INITIAL_SEED_BLOCKS));
+      bumpVersion('RESET_TO_SEED', { phase: appState.activePhase });
+      renderAdminBlocks();
+      renderTodayBlocks();
+      renderWeekGrid();
+    }
+
+    function updateAdminSettings() {
+      if (!appState.adminAuth.isAuthenticated) return;
+      appState.fridayCutoff = document.getElementById('adm-friday-cutoff').value;
+      appState.shabbatBufferMin = Number(document.getElementById('adm-shabbat-buffer').value);
+      appState.zmanimMethod = document.getElementById('adm-zmanim-method').value;
+      appState.nightStart = document.getElementById('adm-night-start').value;
+      appState.nightEnd = document.getElementById('adm-night-end').value;
+
+      localStorage.setItem('opticap_night_start', appState.nightStart);
+      localStorage.setItem('opticap_night_end', appState.nightEnd);
+
+      bumpVersion('SETTINGS_UPDATED', {
+        friday_cutoff: appState.fridayCutoff,
+        shabbat_buffer_min: appState.shabbatBufferMin,
+        zmanim_method: appState.zmanimMethod
+      });
+    }
+
+    function renderAdminBts() {
+      document.getElementById('admin-bts-list').innerHTML = appState.btsMilestones.map(m => `
+        <div class="elevated-card p-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+          <div class="min-w-0">
+            <div class="font-semibold text-t-primary truncate">${m.code} : ${m.title}</div>
+            <input type="date" value="${m.dueDate}" onchange="updateBtsDate('${m.id}', this.value)" class="tap-target mt-1.5 glass-card rounded-xl px-2.5 font-mono-tabular text-xs text-t-primary" />
+          </div>
+          <button onclick="toggleBtsVerified('${m.id}')" class="tap-target px-3 rounded-xl text-xs font-semibold shrink-0" style="background: ${m.status === 'verifie_convocation' ? 'var(--ok-soft)' : 'var(--warn-soft)'}; color: ${m.status === 'verifie_convocation' ? 'var(--ok-text)' : 'var(--warn-text)'};">
+            ${m.status === 'verifie_convocation' ? 'Verrouillé Convoc.' : 'Marquer Convoc.'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateBtsDate(id, newDate) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const m = appState.btsMilestones.find(x => x.id === id);
+      if (!m) return;
+      m.dueDate = newDate;
+      bumpVersion('BTS_DATE_UPDATED', { code: m.code, due_date: newDate });
+      renderBtsMilestones();
+    }
+
+    function toggleBtsVerified(id) {
+      if (!appState.adminAuth.isAuthenticated) return;
+      const m = appState.btsMilestones.find(x => x.id === id);
+      if (!m) return;
+      m.status = m.status === 'verifie_convocation' ? 'a_verifier' : 'verifie_convocation';
+      bumpVersion('BTS_STATUS_UPDATED', { code: m.code, status: m.status });
+      renderAdminBts();
+      renderBtsMilestones();
+    }
+
+    function renderAdminAuditLogs() {
+      const container = document.getElementById('admin-audit-logs');
+      if (appState.auditLogs.length === 0) {
+        container.innerHTML = `<div class="p-2.5 rounded-xl elevated-card text-t-muted">Aucune mutation enregistrée durant cette session.</div>`;
+        return;
+      }
+      container.innerHTML = appState.auditLogs.map(l => `
+        <div class="p-2 rounded-xl elevated-card break-words">
+          <span class="text-t-accent">[${l.ts}]</span> <strong>${l.action}</strong> : ${l.detail}
+        </div>
+      `).join('');
+    }
+
+    function addCodeAttempt(e) {
+      e.preventDefault();
+      const score = parseInt(document.getElementById('code-score').value, 10);
+      const raw = document.getElementById('code-themes').value.trim();
+      const themes = raw ? raw.split(',').map(t => t.trim()).filter(Boolean) : ['Série complète'];
+      appState.codeAttempts.unshift({ id: Date.now(), date: 'Aujourd\'hui', score, themes });
+      localStorage.setItem('opticap_visitor_code', JSON.stringify(appState.codeAttempts));
+      document.getElementById('code-themes').value = '';
+      renderCodeHistory();
+    }
+
+    function renderCodeHistory() {
+      const avg = (appState.codeAttempts.reduce((a, b) => a + b.score, 0) / appState.codeAttempts.length).toFixed(1);
+      document.getElementById('code-avg').textContent = `${avg} / 40`;
+      document.getElementById('code-history').innerHTML = appState.codeAttempts.map(a => `
+        <div class="p-3 rounded-2xl elevated-card flex items-center justify-between gap-2 text-xs min-w-0">
+          <div class="min-w-0">
+            <div class="text-t-muted">${a.date}</div>
+            <div class="flex flex-wrap gap-1 mt-1">${a.themes.map(t => `<span class="px-2 py-0.5 rounded-lg glass-card text-[10px]">${t}</span>`).join('')}</div>
+          </div>
+          <span class="font-mono-tabular font-bold px-2.5 py-1 rounded-xl shrink-0" style="background: ${a.score >= 35 ? 'var(--ok-soft)' : 'var(--warn-soft)'}; color: ${a.score >= 35 ? 'var(--ok-text)' : 'var(--warn-text)'};">${a.score}/40</span>
+        </div>
+      `).join('');
+    }
+
+    function switchScreen(screen) {
+      ['today', 'subject', 'week', 'code', 'watch', 'admin'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== screen);
+      });
+      ['today', 'week', 'code', 'watch', 'admin'].forEach(nav => {
+        const isActive = nav === screen || (nav === 'today' && screen === 'subject');
+        const btn = document.getElementById(`nav-${nav}`);
+        btn.className = isActive
+          ? 'tap-target flex flex-col items-center justify-center rounded-2xl bg-t-accent-soft gpu-transition'
+          : 'tap-target flex flex-col items-center justify-center rounded-2xl text-t-muted gpu-transition';
+      });
+      if (screen === 'admin') syncAdminGateUI();
+    }
+
+    function init() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (isIOS && !isStandalone) document.getElementById('ios-install-banner').classList.remove('hidden');
+
+      document.getElementById('last-stop-note').textContent = appState.visitorNotes.stopNote;
+      document.getElementById('last-next-action').textContent = appState.visitorNotes.nextAction;
+
+      initHeroCarousel();
+      applyTheme(appState.themeMode);
+      refreshJewishBannerAndFridayCheck();
+      renderCoefs();
+      renderDayPills();
+      renderTodayBlocks();
+      renderActiveBlockSyllabusAndCriteria();
+      renderBtsMilestones();
+      renderWeekGrid();
+      renderCodeHistory();
+      renderAdminBlocks();
+      renderAdminBts();
+      renderAdminAuditLogs();
+
+      document.getElementById('gcal-link').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('BTS OL : Révision U5 Analyse de la vision');
+
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+        if (appState.themeMode === 'auto') applyTheme('auto');
+      });
+
+      updateLiveClockAndAutoTheme();
+      setInterval(() => {
+        updateLiveClockAndAutoTheme();
+        tickTimerDisplay();
+      }, 1000);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
